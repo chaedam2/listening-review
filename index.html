@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>듣기평가 활동지 교차 검토</title>
+<style>
+  :root{
+    --ink:#2b3240; --muted:#6b7480; --line:#e1e6ea; --bg:#f3f7f6; --card:#fff;
+    --blue:#1e7a5f; --blue-soft:#e2f5ef; --green:#1f7a4d; --green-soft:#e3f4ea;
+    --red:#b3261e; --red-soft:#fbe9e7; --amber:#8a6a1f; --amber-soft:#fbf5e4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.55;font-size:15px}
+  header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{max-width:820px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .bar h1{font-size:16px;margin:0;flex:1;min-width:200px;display:flex;align-items:center;gap:8px}
+  .bar h1:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--blue)}
+  .who{font-size:13px;color:var(--muted)}
+  .open-link{font-size:13px;padding:6px 12px;border-radius:8px;background:var(--blue-soft);color:var(--blue);
+    text-decoration:none;font-weight:600;white-space:nowrap}
+  .steps{max-width:820px;margin:0 auto;padding:0 18px 10px;display:flex;gap:6px}
+  .steps div{flex:1;height:5px;border-radius:3px;background:var(--line)}
+  .steps div.on{background:var(--blue)}
+  main{max-width:820px;margin:0 auto;padding:20px 18px 80px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(30,60,50,.05)}
+  h2{font-size:19px;margin:0 0 4px}
+  .lead{color:var(--muted);margin:0 0 16px;font-size:14px}
+  label.f{display:block;font-weight:600;margin:16px 0 4px}
+  .where{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:6px}
+  .hint{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+  input[type=text],input[type=number],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
+    border-radius:8px;font:inherit;background:#fff;color:inherit}
+  textarea{min-height:70px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+  .teams{display:flex;gap:10px;flex-wrap:wrap}
+  .teams button{flex:1;min-width:90px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff;
+    font:inherit;font-weight:700;cursor:pointer}
+  .teams button.sel{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+  .target{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-weight:600}
+  .btns{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+  .btn{padding:12px 20px;border-radius:10px;border:0;font:inherit;font-weight:700;cursor:pointer}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .status{font-size:13px;margin-top:6px;padding:8px 10px;border-radius:8px}
+  .status.ok{background:var(--green-soft);color:var(--green)}
+  .status.bad{background:var(--red-soft);color:var(--red)}
+  .status.bad label{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-weight:600;cursor:pointer}
+  .item{border-top:1px solid var(--line);padding:16px 0}
+  .item:first-of-type{border-top:0}
+  .item .nm{font-weight:700}
+  .item .id{display:inline-block;font-size:12px;font-weight:700;color:var(--blue);background:var(--blue-soft);
+    border-radius:6px;padding:1px 7px;margin-right:6px}
+  .item .ck{margin:4px 0 10px}
+  .judge{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .judge label{border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px;user-select:none}
+  .judge input{display:none}
+  .judge label.on.j0{background:var(--green-soft);border-color:var(--green);color:var(--green);font-weight:700}
+  .judge label.on.j1{background:var(--red-soft);border-color:var(--red);color:var(--red);font-weight:700}
+  .judge label.on.j2{background:#eceef2;border-color:#9aa1ad;font-weight:700}
+  .ev{font-size:13px;color:var(--amber);font-weight:600;margin:6px 0 4px}
+  .req{color:var(--red);font-size:12.5px;margin-top:4px;display:none}
+  .req.show{display:block}
+  .secnav{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .notice{padding:10px 14px;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-size:13.5px;margin-bottom:14px;
+    display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .notice button{background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;font:inherit}
+  .tally{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+  .tally span{padding:6px 12px;border-radius:8px;font-size:13.5px;font-weight:600}
+  .final{display:flex;gap:8px;align-items:flex-start;margin-top:16px;font-weight:600;cursor:pointer}
+  .done{text-align:center;padding:40px 20px}
+  .done .big{font-size:42px}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;
+    animation:r .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes r{to{transform:rotate(360deg)}}
+  .savebox{display:flex;align-items:center;gap:8px}
+  .savebox[hidden]{display:none}
+  .saved{font-size:12px;color:var(--muted);white-space:nowrap}
+  .saved.err{color:var(--red)}
+  .save-btn{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .notice.remote{background:var(--amber-soft);color:var(--amber)}
+  .notice .acts{display:flex;gap:10px;flex-shrink:0}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+  .toast.show{opacity:1}
+  .jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+  .jump .jl{font-size:12.5px;color:var(--muted);align-self:center;margin-right:2px}
+  .jump button{font:inherit;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  .jump button.cur{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+  .jump button.done:not(.cur){border-color:#bfe3d5;color:var(--blue)}
+  .jump button .n{color:var(--red);font-weight:700;margin-left:3px}
+  .jump button.cur .n{color:#ffd9d6}
+  .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px}
+  .pick button{font:inherit;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .pick button:hover{border-color:var(--blue)}
+  .pick button b{display:block;font-size:15px}
+  .pick button span{font-size:12.5px;color:var(--muted)}
+  .sheets{display:flex;flex-direction:column;gap:10px}
+  .sheetcard{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .sheetcard b{font-size:15.5px}
+  .sheetcard .st{font-size:13px;color:var(--muted);margin-top:4px}
+  .sheetcard .btn{padding:10px 16px;white-space:nowrap}
+  .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:#eceef2;color:var(--muted)}
+  .chip.ok{background:var(--blue-soft);color:var(--blue)}
+  .chip.warn{background:var(--amber-soft);color:var(--amber)}
+  .demo{background:#fff4dc;color:#8a5a00;text-align:center;font-size:12.5px;padding:5px}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="demo" class="demo" hidden>미리보기 모드 — 구글 시트에 연결되지 않아 제출 내용이 저장되지 않습니다.</div>
+<header>
+  <div class="bar">
+    <h1>듣기평가 활동지 교차 검토</h1>
+    <span class="who" id="who"></span>
+    <span class="savebox" id="savebox" hidden><span class="saved" id="saved"></span><button class="save-btn" onclick="saveNow()">임시 저장</button></span>
+    <a class="open-link" id="openLink" href="#" target="_blank" rel="noopener" hidden>활동지 열기 ↗</a>
+  </div>
+  <div class="steps" id="steps"><div></div><div></div><div></div><div></div></div>
+</header>
+<main id="app"><div class="card">불러오는 중…</div></main>
+<div id="toast" class="toast"></div>
+
+<script>/* ---------- Word(.docx) 만들기: 외부 라이브러리 없이 브라우저에서 생성 ---------- */
+var DOCX = (function () {
+  // '<'+'?' 처럼 나눠 써야 Apps Script 템플릿이 스크립트 태그로 오해하지 않음
+  var XMLDECL = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + '>';
+  var FONT = '맑은 고딕', MINT = '1E7A5F', MINT_BG = 'E2F5EF', LINE = 'D5DCE6', GRAY = '6B7480', RED = 'B3261E';
+  function x(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function run(text, o) {
+    o = o || {};
+    var rpr = '<w:rPr><w:rFonts w:ascii="' + FONT + '" w:eastAsia="' + FONT + '" w:hAnsi="' + FONT + '"/>' +
+      (o.bold ? '<w:b/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') +
+      '<w:sz w:val="' + (o.size || 20) + '"/><w:szCs w:val="' + (o.size || 20) + '"/></w:rPr>';
+    return String(text == null ? '' : text).split('\n').map(function (line, i) {
+      return '<w:r>' + rpr + (i ? '<w:br/>' : '') + '<w:t xml:space="preserve">' + x(line) + '</w:t></w:r>';
+    }).join('');
+  }
+  // p([[text, opts], ...] 또는 text, pOpts)
+  function p(runs, o) {
+    o = o || {};
+    if (!Array.isArray(runs)) runs = [[runs, o]];
+    var ppr = '<w:pPr>' + (o.keep ? '<w:keepNext/>' : '') +
+      (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '') +
+      '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 60 : o.after) + '" w:line="276" w:lineRule="auto"/>' +
+      (o.indent ? '<w:ind w:left="' + o.indent + '" w:hanging="200"/>' : '') +
+      (o.align ? '<w:jc w:val="' + o.align + '"/>' : '') + '</w:pPr>';
+    return '<w:p>' + ppr + runs.map(function (r) { return Array.isArray(r) ? run(r[0], r[1]) : run(r, o); }).join('') + '</w:p>';
+  }
+  function h1(t) { return p([[t, { bold: true, size: 32, color: '2B3240' }]], { after: 120 }); }
+  function h2(t) { return p([[t, { bold: true, size: 24, color: MINT }]], { before: 280, after: 100, keep: true }); }
+  function h3(t) { return p([[t, { bold: true, size: 21, color: '2B3240' }]], { before: 160, after: 60, keep: true }); }
+  function note(t) { return p([[t, { size: 18, color: GRAY }]], { after: 80 }); }
+  function bullet(runs) { return p([['• ', { color: MINT, bold: true }]].concat(runs), { indent: 300, after: 60 }); }
+  // table(widths, headerRow, rows) — 셀은 문자열 또는 {t, bold, color, fill}
+  function table(widths, head, rows) {
+    var total = widths.reduce(function (a, b) { return a + b; }, 0);
+    var b = '<w:top w:val="single" w:sz="4" w:color="' + LINE + '"/><w:left w:val="single" w:sz="4" w:color="' + LINE + '"/>' +
+      '<w:bottom w:val="single" w:sz="4" w:color="' + LINE + '"/><w:right w:val="single" w:sz="4" w:color="' + LINE + '"/>' +
+      '<w:insideH w:val="single" w:sz="4" w:color="' + LINE + '"/><w:insideV w:val="single" w:sz="4" w:color="' + LINE + '"/>';
+    function cell(c, w, isHead) {
+      if (c == null || typeof c !== 'object') c = { t: c };
+      var fill = isHead ? MINT_BG : c.fill;
+      return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + fill + '"/>' : '') +
+        '<w:tcMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tcMar></w:tcPr>' +
+        p([[c.t, { bold: isHead || c.bold, color: isHead ? MINT : c.color, size: c.size || 19 }]], { after: 0 }) + '</w:tc>';
+    }
+    function tr(cells, isHead) {
+      return '<w:tr><w:trPr><w:cantSplit/>' + (isHead ? '<w:tblHeader/>' : '') + '</w:trPr>' +
+        cells.map(function (c, i) { return cell(c, widths[i], isHead); }).join('') + '</w:tr>';
+    }
+    return '<w:tbl><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/><w:tblBorders>' + b + '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>' +
+      '<w:tblGrid>' + widths.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>' +
+      (head ? tr(head, true) : '') + rows.map(function (r) { return tr(r, false); }).join('') + '</w:tbl>' + p('', { after: 60 });
+  }
+  function judgeCell(j) {
+    if (j === '보완 필요') return { t: j, bold: true, color: RED };
+    if (j === '적절함') return { t: j, color: MINT };
+    return { t: j || '-' };
+  }
+
+  /* ---- zip (무압축) ---- */
+  var CRC = (function () { var t = [], c; for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function zip(files) {
+    var parts = [], central = [], off = 0;
+    function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+    function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    files.forEach(function (f) {
+      var name = utf8(f.name), data = utf8(f.data), crc = crc32(data);
+      var head = [].concat([0x50, 0x4b, 0x03, 0x04], u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0));
+      parts.push(new Uint8Array(head), name, data);
+      central.push(new Uint8Array([].concat([0x50, 0x4b, 0x01, 0x02], u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc),
+        u32(data.length), u32(data.length), u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off))), name);
+      off += head.length + name.length + data.length;
+    });
+    var csize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    var end = new Uint8Array([].concat([0x50, 0x4b, 0x05, 0x06], u16(0), u16(0), u16(files.length), u16(files.length), u32(csize), u32(off), u16(0)));
+    return new Blob(parts.concat(central, [end]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+  function build(bodyXml) {
+    var W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+    var doc = XMLDECL + '<w:document ' + W + '><w:body>' + bodyXml +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    var styles = XMLDECL + '<w:styles ' + W + '><w:docDefaults><w:rPrDefault><w:rPr>' +
+      '<w:rFonts w:ascii="' + FONT + '" w:eastAsia="' + FONT + '" w:hAnsi="' + FONT + '" w:cs="' + FONT + '"/><w:sz w:val="20"/><w:lang w:val="ko-KR" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault>' +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="60"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>';
+    return zip([
+      { name: '[Content_Types].xml', data: XMLDECL + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>' },
+      { name: '_rels/.rels', data: XMLDECL + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
+      { name: 'word/_rels/document.xml.rels', data: XMLDECL + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'word/document.xml', data: doc },
+      { name: 'word/styles.xml', data: styles }
+    ]);
+  }
+  function download(blob, filename) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename; a.target = '_blank';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  function today() { var d = new Date(); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
+
+  /** 조별 검토 결과 문서 (관리자·결과 페이지) */
+  function teamReport(CL, round, target, subs) {
+    var b = h1(round + ' 교차 검토 결과 · ' + target);
+    b += note('검토자: ' + subs.map(function (s) { return s.reviewer + '(' + s.team + ')'; }).join(', ') + '   ·   내려받은 날짜: ' + today());
+    function list(title, key) {
+      var items = subs.filter(function (s) { return String((s.overall || {})[key] || '').trim(); });
+      if (!items.length) return '';
+      return h2(title) + items.map(function (s) { return bullet([[String(s.overall[key]).trim()], ['  · ' + s.reviewer, { color: GRAY, size: 17 }]]); }).join('');
+    }
+    b += list('잘된 점', 'o_good') + list('가장 먼저 고칠 점', 'o_fix');
+    b += h2('보완이 필요한 부분');
+    var any = false;
+    CL.sections.forEach(function (sec) {
+      var block = '';
+      sec.items.forEach(function (it) {
+        var notes = subs.filter(function (s) { return ((s.answers || {})[it.id] || {}).j === '보완 필요'; });
+        if (!notes.length) return;
+        block += p([[it.id + ' ' + it.name, { bold: true }]], { before: 100, after: 20, keep: true }) +
+          p([[it.check, { size: 17, color: GRAY }]], { after: 40, keep: true }) +
+          notes.map(function (s) { return bullet([[s.answers[it.id].c || '(의견 없음)'], ['  · ' + s.reviewer, { color: GRAY, size: 17 }]]); }).join('');
+      });
+      if (block) { any = true; b += h3(sec.title) + block; }
+    });
+    if (!any) b += p('보완이 필요하다고 표시된 항목이 없어요.');
+    b += list('기타 의견', 'o_etc');
+    b += h2('전체 항목 판정');
+    var first = 2600, rest = Math.floor((9906 - first) / Math.max(subs.length, 1));
+    var widths = [first].concat(subs.map(function () { return rest; }));
+    var rows = [];
+    CL.sections.forEach(function (sec) {
+      rows.push([{ t: sec.title, bold: true, color: MINT, fill: 'F6F8F9' }].concat(subs.map(function () { return { t: '', fill: 'F6F8F9' }; })));
+      sec.items.forEach(function (it) {
+        rows.push([it.id + ' ' + it.name].concat(subs.map(function (s) { return judgeCell(((s.answers || {})[it.id] || {}).j); })));
+      });
+    });
+    b += table(widths, ['항목'].concat(subs.map(function (s) { return s.reviewer; })), rows);
+    return build(b);
+  }
+
+  /** 검토자 한 명의 검토 내용 문서 */
+  function myReview(CL, round, s) {
+    var b = h1(round + ' 교차 검토 · ' + (s.targetLabel || s.target + ' 활동지'));
+    b += note('검토자: ' + s.reviewer + ' (' + s.team + ')   ·   내려받은 날짜: ' + today());
+    if (CL.copyFields && CL.copyFields.length && s.copies) {
+      b += h2('활동지 옮겨 적기');
+      b += table([2600, 7306], ['항목', '옮겨 적은 내용'], CL.copyFields.map(function (f) { return [{ t: f.label, bold: true }, s.copies[f.id] || '']; }));
+    }
+    b += h2('영역별 검토');
+    CL.sections.forEach(function (sec) {
+      b += h3(sec.title);
+      b += table([2300, 1300, 6306], ['항목', '판정', '의견'], sec.items.map(function (it) {
+        var a = (s.answers || {})[it.id] || {};
+        var c = (a.ev ? '근거: ' + a.ev + (a.c ? '\n' : '') : '') + (a.c || '');
+        return [it.id + ' ' + it.name, judgeCell(a.j), c];
+      }));
+    });
+    b += h2('종합 의견');
+    CL.overall.forEach(function (o) {
+      var v = String((s.overall || {})[o.id] || '').trim();
+      if (!v && !o.required) return;
+      b += h3(o.label) + p(v || '-');
+    });
+    return build(b);
+  }
+  return { teamReport: teamReport, myReview: myReview, download: download };
+})();
+</script>
+<script>
+/* ---------- 미리보기용 가짜 서버 (구글 시트 밖에서 열 때만 사용) ---------- */
+var DEMO = !window.API_URL;
+function call(fn, arg1, arg2, arg3) {
+  return new Promise(function (res, rej) {
+    if (!DEMO) { api(fn, [arg1, arg2, arg3]).then(res, rej); return; }
+    setTimeout(function () {
+      function sh(name) { return [{ no: 1, name: '활동지 1', link: 'https://drive.google.com/' }, { no: 2, name: '활동지 2', link: 'https://drive.google.com/' }]; }
+      if (fn === 'getConfig') res({ checklist: window.MOCK_CHECKLIST, teams: [
+        { team: '1조', members: ['선생님A', '선생님B'], target: '3조', sheets: sh('1조') },
+        { team: '2조', members: ['선생님C', '선생님D'], target: '1조', sheets: sh('2조') },
+        { team: '3조', members: ['선생님E', '선생님F'], target: '2조', sheets: sh('3조') }], round: '1차' });
+      else if (fn === 'submitReview') { var k = arg1.team + '|' + arg1.reviewer + '|' + arg1.sheet; mockDrafts(function (d) { delete d[k]; d['SUB|' + k] = { time: Date.now(), state: arg1 }; }); res({ ok: true, need: 0 }); }
+      else if (fn === 'saveDraft') { var t = Date.now(); mockDrafts(function (d) { d[arg1.team + '|' + arg1.reviewer + '|' + arg1.sheet] = { savedAt: t, state: arg1 }; }); res({ ok: true, savedAt: t }); }
+      else if (fn === 'getStatus') { var m = mockDrafts(), out = { closed: false, sheets: {} };
+        [1, 2].forEach(function (n) { var k = arg1 + '|' + arg2 + '|' + n; out.sheets[n] = { draft: m[k] || null, submitted: m['SUB|' + k] || null }; }); res(out); }
+      else if (fn === 'deleteDraft') { mockDrafts(function (d) { delete d[arg1 + '|' + arg2 + '|' + arg3]; }); res(true); }
+    }, 350);
+  });
+}
+// 미리보기에서는 같은 브라우저의 별도 저장소를 '시트'처럼 사용 (다른 기기 흉내)
+function mockDrafts(fn) {
+  var d = {}; try { d = JSON.parse(localStorage.getItem('xreview_mock_sheet2') || '{}'); } catch (e) {}
+  if (fn) { fn(d); try { localStorage.setItem('xreview_mock_sheet2', JSON.stringify(d)); } catch (e) {} }
+  return d;
+}
+
+/* ---------- 상태 ---------- */
+var CFG = null, CL = null;
+var STORE_KEY = 'xreview_listening_v8';
+var S = freshState();
+function freshState() {
+  return { step: 0, team: '', reviewer: '', target: '', sheet: 0, startedAt: 0, copies: {}, missing: {},
+           sec: 0, answers: {}, overall: {}, finalOk: false };
+}
+var STATUS = null;          // 이름을 고른 사람의 활동지별 상태 {sheets: {1: {draft, submitted}, 2: ...}}
+var REMOTE = null;          // 지금 작성 중인 활동지를 다른 기기에서 더 최근에 저장한 내용
+var LAST = null;            // 방금 제출한 내용 (완료 화면용)
+var syncTimer = null, SYNC_DELAY = 8000;
+function save() {
+  S.updatedAt = Date.now();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+  if (S.step >= 1 && S.step <= 3 && S.reviewer && S.sheet) {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncNow, SYNC_DELAY);
+    setSaved('저장 대기 중…');
+  }
+}
+function draftPayload() {
+  var o = {}; Object.keys(S).forEach(function (k) { if (k.charAt(0) !== '_' && k !== 'missing') o[k] = S[k]; });
+  return o;
+}
+function syncNow(manual) {
+  clearTimeout(syncTimer);
+  if (!(S.step >= 1 && S.step <= 3 && S.reviewer && S.sheet)) return Promise.resolve();
+  setSaved('저장 중…');
+  return call('saveDraft', draftPayload()).then(function (r) {
+    S.serverSavedAt = r.savedAt;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+    setSaved('저장됨 ' + hhmm(r.savedAt));
+    if (manual) toastMsg('저장했어요. 다른 기기에서도 이어서 할 수 있어요.');
+  }).catch(function () { setSaved('저장 실패 · 다시 눌러 주세요', true); });
+}
+function saveNow() { syncNow(true); }
+function setSaved(t, err) { var e = document.getElementById('saved'); if (e) { e.textContent = t; e.className = 'saved' + (err ? ' err' : ''); } }
+function hhmm(ts) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function mdhm(ts) { var d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hhmm(ts); }
+function toastMsg(m) {
+  var t = document.getElementById('toast'); if (!t) return;
+  t.textContent = m; t.className = 'toast show'; setTimeout(function () { t.className = 'toast'; }, 2200);
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && syncTimer) syncNow(); });
+
+/** 이름을 고르면 활동지별 상태(작성 중 / 제출 완료)를 불러옴 */
+function loadStatus() {
+  if (!S.team || !S.reviewer) return;
+  var who = S.team + '|' + S.reviewer;
+  STATUS = 'loading'; render();
+  call('getStatus', S.team, S.reviewer).then(function (st) {
+    if (S.team + '|' + S.reviewer !== who) return;
+    STATUS = st;
+    if (st && st.closed) CFG.closed = true;
+    // 지금 이 기기에서 작성 중인 활동지가 있으면, 다른 기기에서 더 최근에 저장했는지 확인
+    if (S.step >= 1 && S.sheet) {
+      var d = usableDraft(S.sheet), mine = S.serverSavedAt || 0;
+      if (d && d.savedAt > mine + 1000 && d.savedAt > (S.updatedAt || 0) - 1000) REMOTE = d;
+    }
+    render();
+  }).catch(function () { STATUS = null; render(); });
+}
+/** 제출 뒤에 남은 옛 저장본은 무시 */
+function usableDraft(no) {
+  var s = STATUS && STATUS.sheets && STATUS.sheets[no]; if (!s || !s.draft || !s.draft.state) return null;
+  if (s.submitted && s.draft.savedAt < s.submitted.time) return null;
+  return s.draft.state.step >= 1 ? s.draft : null;
+}
+function resumeRemote() {
+  var d = REMOTE; REMOTE = null;
+  S = d.state; S.serverSavedAt = d.savedAt; S._restored = true; S.missing = {};
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+  render(); setSaved('저장됨 ' + hhmm(d.savedAt));
+}
+function dismissRemote() { REMOTE = null; render(); }
+function load() { try { var s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); return s && s.team ? s : null; } catch (e) { return null; } }
+function clearSaved() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+var $app = document.getElementById('app');
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+  return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function teamInfo(t) { return CFG.teams.filter(function (x) { return x.team === t; })[0]; }
+function sheetInfo(team, no) { var t = teamInfo(team); return t && (t.sheets || []).filter(function (s) { return s.no === Number(no); })[0]; }
+function sheetName(team, no) { var s = sheetInfo(team, no); return s ? s.name : '활동지 ' + no; }
+function targetLabel() { return S.target + (S.sheet ? ' · ' + sheetName(S.target, S.sheet) : ''); }
+
+/* ---------- 시작 ---------- */
+if (DEMO) document.getElementById('demo').hidden = false;
+call('getConfig').then(function (cfg) {
+  CFG = cfg; CL = cfg.checklist;
+  var saved = load();
+  if (saved) { S = saved; if (S.step >= 1) S._restored = true; }
+  render();
+  loadStatus();
+}).catch(function (e) {
+  $app.innerHTML = '<div class="card"><h2>불러오지 못했어요</h2><p class="lead">' + esc(e.message || e) + '</p></div>';
+});
+
+function render() {
+  var bars = document.querySelectorAll('#steps div');
+  for (var i = 0; i < bars.length; i++) bars[i].className = i <= S.step ? 'on' : '';
+  document.getElementById('who').textContent = S.reviewer ? ((CFG.round ? CFG.round + ' · ' : '') + S.team + ' ' + S.reviewer + (S.sheet && S.step >= 1 ? ' → ' + targetLabel() : '')) : '';
+  var link = document.getElementById('openLink');
+  var si = S.sheet && S.step >= 1 && S.step <= 3 && sheetInfo(S.target, S.sheet);
+  if (si && si.link) { link.href = si.link; link.hidden = false; } else link.hidden = true;
+  document.getElementById('savebox').hidden = !(S.step >= 1 && S.step <= 3);
+  if (S.serverSavedAt && !syncTimer) setSaved('저장됨 ' + hhmm(S.serverSavedAt));
+  if (S._chooser) renderChooser(); else [renderStart, renderCopy, renderSections, renderOverall, renderDone][S.step]();
+  window.scrollTo(0, 0);
+}
+
+function restoredNotice() {
+  if (REMOTE) {
+    var steps = ['', '옮겨 적기', '영역별 검토', '종합 의견'];
+    return '<div class="notice remote"><span>' + mdhm(REMOTE.savedAt) + '에 다른 기기에서 저장한 더 최근 내용이 있어요 (' + steps[REMOTE.state.step] + ' 단계).</span>' +
+      '<span class="acts"><button onclick="resumeRemote()">그 내용 불러오기</button><button onclick="dismissRemote()">무시하기</button></span></div>';
+  }
+  if (S._editing) return '<div class="notice"><span>제출한 내용을 불러왔어요. 고친 뒤 다시 제출하면 마지막 제출 내용으로 바뀌어요.</span></div>';
+  if (!S._restored) return '';
+  var who = S.reviewer ? '<b>' + esc(S.reviewer) + '</b> 선생님이 ' : '';
+  return '<div class="notice"><span>' + who + '작성하던 ' + esc(targetLabel()) + ' 검토를 불러왔어요. 이어서 하시면 됩니다.</span>' +
+         '<span class="acts">' + (S.reviewer ? '<button onclick="switchPerson()">본인이 아니에요</button>' : '') +
+         '<button onclick="toList()">활동지 목록</button></span></div>';
+}
+/** 공용 컴퓨터: 다른 사람이 쓰던 화면이면 이 기기 기록만 지우고 새로 시작 (그 사람의 저장본은 그대로) */
+function switchPerson() {
+  clearSaved(); clearTimeout(syncTimer); syncTimer = null; S = freshState(); REMOTE = null; STATUS = null; render();
+}
+/** 같은 사람으로 활동지 고르는 화면으로 */
+function toList() {
+  if (syncTimer) syncNow();
+  var t = S.team, r = S.reviewer, g = S.target;
+  S = freshState(); S.team = t; S.reviewer = r; S.target = g; REMOTE = null; LAST = null;
+  save(); render(); loadStatus();
+}
+function loadState(st, step) {
+  S = freshState();
+  S.team = st.team; S.reviewer = st.reviewer; S.target = st.target; S.sheet = Number(st.sheet);
+  S.copies = JSON.parse(JSON.stringify(st.copies || {}));
+  S.answers = JSON.parse(JSON.stringify(st.answers || {}));
+  S.overall = JSON.parse(JSON.stringify(st.overall || {}));
+  S.startedAt = st.startedAt || Date.now(); S.sec = st.sec || 0; S.step = step || st.step || 1;
+}
+function editSubmitted(src) {
+  if (!src) return;
+  loadState(src, 1); S.startedAt = Date.now();
+  S._editing = true; REMOTE = null; S._chooser = true;
+  save(); render();
+}
+function editSheet(no) { var s = STATUS.sheets[no]; if (s && s.submitted) editSubmitted(s.submitted.state); }
+function resumeSheet(no) {
+  var d = usableDraft(no); if (!d) return;
+  loadState(d.state); S.serverSavedAt = d.savedAt;
+  save(); render(); setSaved('저장됨 ' + hhmm(d.savedAt));
+}
+function startSheet(no) {
+  var t = S.team, r = S.reviewer, g = S.target;
+  S = freshState(); S.team = t; S.reviewer = r; S.target = g; S.sheet = no; S.startedAt = Date.now();
+  REMOTE = null; go(1);
+}
+function downloadMine() {
+  var st = LAST; if (!st) return;
+  DOCX.download(DOCX.myReview(CL, CFG.round || '', st), (CFG.round || '') + '_교차검토_' + st.reviewer + '_' + st.targetLabel.replace(/\s|·/g, '') + '.docx');
+}
+
+/* ---------- 0. 기본 정보 + 활동지 고르기 ---------- */
+function renderStart() {
+  var closedMsg = CFG.closed ? '<div class="notice remote"><span>이번 차수 검토 제출이 마감되었어요. 문의는 담당 선생님께 부탁드려요.</span></div>' : '';
+  var h = closedMsg + '<div class="card"><h2>누가, 어느 조를 검토하나요?</h2>' +
+    '<p class="lead">우리 조를 고르면 검토할 조가 자동으로 정해집니다.</p><div class="teams">';
+  CFG.teams.forEach(function (t) {
+    h += '<button class="' + (S.team === t.team ? 'sel' : '') + '" onclick="pickTeam(\'' + esc(t.team) + '\')">' + esc(t.team) + '</button>';
+  });
+  h += '</div>';
+  if (S.team) {
+    var t = teamInfo(S.team);
+    h += '<label class="f">검토자 이름</label>';
+    if (t.members.length) {
+      h += '<select id="rv" onchange="pickReviewer(this.value)"><option value="">이름 선택</option>';
+      t.members.forEach(function (m) { h += '<option' + (S.reviewer === m ? ' selected' : '') + '>' + esc(m) + '</option>'; });
+      h += '</select>';
+    } else {
+      h += '<input type="text" id="rv" value="' + esc(S.reviewer) + '" onchange="pickReviewer(this.value.trim())">';
+    }
+  }
+  h += '</div>';
+
+  if (S.team && S.reviewer) {
+    var tg = teamInfo(teamInfo(S.team).target);
+    h += '<div class="card"><h2>' + esc(tg.team) + ' 활동지 ' + tg.sheets.length + '개를 검토해 주세요</h2>' +
+      '<p class="lead">활동지마다 따로 검토하고 제출해요. 하나를 끝내고 나머지를 이어서 하시면 돼요.</p>';
+    if (STATUS === 'loading' || !STATUS) {
+      h += '<div class="hint">' + (STATUS === 'loading' ? '불러오는 중…' : '상태를 불러오지 못했어요. 새로고침해 주세요.') + '</div>';
+    } else {
+      h += '<div class="sheets">';
+      tg.sheets.forEach(function (s) {
+        var st = STATUS.sheets[s.no] || {}, d = usableDraft(s.no), sub = st.submitted;
+        var stateTxt, btns;
+        if (d) {
+          stateTxt = '<span class="chip warn">작성 중</span> ' + mdhm(d.savedAt) + ' 저장';
+          btns = '<button class="btn primary" onclick="resumeSheet(' + s.no + ')">이어서 하기</button>';
+        } else if (sub) {
+          stateTxt = '<span class="chip ok">제출 완료</span> ' + mdhm(sub.time);
+          btns = '<button class="btn ghost" onclick="editSheet(' + s.no + ')">제출한 내용 고치기</button>';
+        } else {
+          stateTxt = '<span class="chip">시작 전</span>';
+          btns = '<button class="btn primary" onclick="startSheet(' + s.no + ')">검토 시작</button>';
+        }
+        h += '<div class="sheetcard"><div><b>' + esc(s.name) + '</b><div class="st">' + stateTxt + '</div>' +
+          (s.link ? '' : '<div class="hint">활동지 링크 준비 중</div>') + '</div>' +
+          (CFG.closed && !d ? '' : btns) + '</div>';
+      });
+      h += '</div>';
+    }
+    h += '<p class="hint" style="margin-top:14px">진행 순서: ① 활동지를 보며 핵심 내용 옮겨 적기 → ② 영역별 검토(7개 영역) → ③ 종합 의견·제출. 위쪽 \'바로 가기\'로 언제든 원하는 페이지를 오갈 수 있어요. 작성 중인 내용은 자동으로 저장돼서, 나갔다가 다시 들어오거나 다른 기기에서 같은 이름을 고르면 이어서 할 수 있어요.</p></div>';
+  }
+  $app.innerHTML = h;
+}
+function pickTeam(t) {
+  S = freshState(); S.team = t; S.target = teamInfo(t).target; REMOTE = null; STATUS = null; save(); render();
+}
+function pickReviewer(name) {
+  var t = S.team, g = S.target;
+  S = freshState(); S.team = t; S.target = g; S.reviewer = name; REMOTE = null; STATUS = null; save(); render(); loadStatus();
+}
+
+/* ---------- 페이지 바로 가기 (위치: 0 옮겨 적기, 1~7 영역, 8 종합 의견) ---------- */
+function curPos() { return S.step === 1 ? 0 : S.step === 2 ? 1 + S.sec : S.step === 3 ? CL.sections.length + 1 : -1; }
+function markReached() { var p = curPos(); if (p > (S.reached || 0)) S.reached = p; }
+function goPos(p) {
+  S._chooser = false;
+  if (p === 0) go(1);
+  else if (p <= CL.sections.length) { S.sec = p - 1; go(2); }
+  else go(3);
+}
+function needCount(sec) { return sec.items.filter(function (it) { return (S.answers[it.id] || {}).j === '보완 필요'; }).length; }
+function pages() {
+  var out = [{ label: '옮겨 적기', short: '옮겨 적기' }];
+  CL.sections.forEach(function (sec) { out.push({ label: sec.title, short: sec.title.split(' ')[0], need: needCount(sec) }); });
+  out.push({ label: '종합 의견', short: '종합 의견' });
+  return out;
+}
+/** 페이지를 다 채웠는지 */
+function pageDone(i) {
+  if (i === 0) return CL.copyFields.every(function (f) { return String(S.copies[f.id] || '').trim(); });
+  if (i <= CL.sections.length) return CL.sections[i - 1].items.every(function (it) { return !itemProblem(it); });
+  return CL.overall.every(function (o) { return !o.required || String(S.overall[o.id] || '').trim(); });
+}
+/** 어느 단계든 자유롭게 이동 (✓ = 다 채운 페이지) */
+function jumpBar() {
+  var cur = curPos();
+  return '<div class="jump"><span class="jl">바로 가기</span>' + pages().map(function (pg, i) {
+    return '<button class="' + (i === cur ? 'cur' : '') + (pageDone(i) ? ' done' : '') + '" onclick="goPos(' + i + ')" title="' + esc(pg.label) + '">' +
+      (pageDone(i) ? '✓ ' : '') + esc(pg.short) + '</button>';
+  }).join('') + '</div>';
+}
+function renderChooser() {
+  var h = '<div class="notice"><span>제출한 내용을 불러왔어요. 고칠 페이지를 고르세요. 고친 뒤 다시 제출하면 마지막 제출 내용으로 바뀌어요.</span></div>' +
+    '<div class="card"><h2>어디를 고칠까요?</h2><p class="lead">' + esc(targetLabel()) + ' 검토 · 숫자는 \'보완 필요\'로 표시한 항목 수예요.</p><div class="pick">';
+  pages().forEach(function (pg, i) {
+    var sub = i === 0 ? '활동지 핵심 내용' : i === pages().length - 1 ? '잘된 점 · 가장 먼저 고칠 점' :
+      (CL.sections[i - 1].items.length + '개 항목' + (pg.need ? ' · 보완 필요 ' + pg.need : ''));
+    h += '<button onclick="goPos(' + i + ')"><b>' + esc(pg.label) + '</b><span>' + esc(sub) + '</span></button>';
+  });
+  h += '</div><div class="btns"><button class="btn ghost" onclick="toList()">취소</button>' +
+       '<button class="btn primary" onclick="goPos(' + (pages().length - 1) + ')">바로 제출 화면으로</button></div></div>';
+  $app.innerHTML = h;
+}
+
+/* ---------- 1. 옮겨 적기 (대조 없음, 빈칸만 확인) ---------- */
+function renderCopy() {
+  var h = restoredNotice() + '<div class="card">' + jumpBar() + '<h2>1단계 · 활동지를 보며 옮겨 적기</h2>' +
+    '<p class="lead">' + esc(targetLabel()) + '을(를) 열어 아래 내용을 찾아 적어 주세요. 복사해 붙여 넣어도 됩니다.</p>';
+  CL.copyFields.forEach(function (f) {
+    var v = S.copies[f.id] || '';
+    h += '<label class="f" for="' + f.id + '">' + esc(f.label) + '<span class="where">' + esc(f.where) + '</span></label>';
+    if (f.hint) h += '<div class="hint">' + esc(f.hint) + '</div>';
+    var on = 'oninput="setCopy(\'' + f.id + '\',this.value)"';
+    if (f.type === 'text') h += '<textarea id="' + f.id + '" ' + on + '>' + esc(v) + '</textarea>';
+    else if (f.type === 'select') {
+      h += '<select id="' + f.id + '" onchange="setCopy(\'' + f.id + '\',this.value)"><option value="">선택</option>';
+      f.options.forEach(function (o) { h += '<option' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>'; });
+      h += '</select>';
+    } else h += '<input type="' + (f.type === 'number' ? 'number' : 'text') + '" id="' + f.id + '" value="' + esc(v) + '" ' + on + '>';
+    h += '<div id="st_' + f.id + '">' + (S.missing[f.id] ? '<div class="status bad">이 칸을 채워 주세요.</div>' : '') + '</div>';
+  });
+  h += '<div class="btns"><button class="btn ghost" onclick="go(0)">이전</button>' +
+       '<button class="btn primary" onclick="checkCopy()">다음: 영역별 검토</button></div></div>';
+  $app.innerHTML = h;
+}
+function setCopy(id, v) {
+  S.copies[id] = v; save();
+  if (S.missing[id] && String(v).trim()) { delete S.missing[id]; document.getElementById('st_' + id).innerHTML = ''; }
+}
+function checkCopy() {
+  var any = false;
+  CL.copyFields.forEach(function (f) {
+    if (String(S.copies[f.id] || '').trim()) delete S.missing[f.id]; else { S.missing[f.id] = true; any = true; }
+  });
+  save();
+  if (any) { renderCopy(); scrollToFirst(); return; }
+  go(2);
+}
+function scrollToFirst() {
+  var el = document.querySelector('.status.bad'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ---------- 2. 영역별 검토 ---------- */
+function renderSections() {
+  var s = CL.sections[S.sec];
+  var h = restoredNotice() + '<div class="card">' + jumpBar() + '<div class="secnav">2단계 · 영역별 검토 (' + (S.sec + 1) + ' / ' + CL.sections.length + ')</div>' +
+    '<h2>' + esc(s.title) + '</h2><p class="lead">\'보완 필요\'를 고르면 어디를 어떻게 고치면 좋을지 의견을 꼭 적어 주세요.</p>';
+  s.items.forEach(function (it) {
+    var a = S.answers[it.id] || {};
+    h += '<div class="item" id="it_' + it.id + '"><div class="nm"><span class="id">' + esc(it.id) + '</span>' + esc(it.name) + '</div>' +
+         '<div class="ck">' + esc(it.check) + '</div><div class="judge">';
+    CL.judgements.forEach(function (j, ji) {
+      if (j === '해당 없음' && !it.allowNA) return;
+      h += '<label class="j' + ji + (a.j === j ? ' on' : '') + '"><input type="radio" name="j_' + it.id + '" ' +
+           (a.j === j ? 'checked' : '') + ' onchange="setAns(\'' + it.id + '\',\'j\',\'' + j + '\');renderSections()">' + esc(j) + '</label>';
+    });
+    h += '</div>';
+    if (it.evidence) h += '<div class="ev">근거 (필수) · ' + esc(it.evidence) + '</div>' +
+      '<textarea oninput="setAns(\'' + it.id + '\',\'ev\',this.value)">' + esc(a.ev || '') + '</textarea>';
+    h += '<textarea placeholder="' + (a.j === '보완 필요' ? '어디를 어떻게 고치면 좋을지 (필수)' : '의견 (선택)') + '" ' +
+         'oninput="setAns(\'' + it.id + '\',\'c\',this.value)">' + esc(a.c || '') + '</textarea>' +
+         '<div class="req" id="rq_' + it.id + '"></div></div>';
+  });
+  h += '<div class="btns"><button class="btn ghost" onclick="prevSec()">이전</button>' +
+       '<button class="btn primary" onclick="nextSec()">' + (S.sec === CL.sections.length - 1 ? '다음: 종합 의견' : '다음 영역') + '</button></div></div>';
+  $app.innerHTML = h;
+}
+function setAns(id, k, v) { S.answers[id] = S.answers[id] || {}; S.answers[id][k] = v; save(); }
+function itemProblem(it) {
+  var a = S.answers[it.id] || {};
+  if (!a.j) return '판정을 골라 주세요.';
+  if (it.evidence && !String(a.ev || '').trim()) return '근거를 적어 주세요.';
+  if (a.j === '보완 필요' && !String(a.c || '').trim()) return '어디를 어떻게 고치면 좋을지 적어 주세요.';
+  return '';
+}
+function nextSec() {
+  var s = CL.sections[S.sec], first = null;
+  s.items.forEach(function (it) {
+    var p = itemProblem(it), el = document.getElementById('rq_' + it.id);
+    el.textContent = p; el.className = 'req' + (p ? ' show' : '');
+    if (p && !first) first = document.getElementById('it_' + it.id);
+  });
+  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (S.sec < CL.sections.length - 1) { S.sec++; markReached(); save(); render(); } else go(3);
+}
+/** 제출 전에 빠진 곳 찾기 */
+function firstIncomplete() {
+  for (var i = 0; i < CL.copyFields.length; i++) if (!String(S.copies[CL.copyFields[i].id] || '').trim()) return { pos: 0, msg: '옮겨 적기에 빈칸이 있어요.' };
+  for (var k = 0; k < CL.sections.length; k++) {
+    var sec = CL.sections[k];
+    for (var j = 0; j < sec.items.length; j++) if (itemProblem(sec.items[j])) return { pos: k + 1, msg: sec.title + '에 아직 마치지 않은 항목이 있어요.' };
+  }
+  return null;
+}
+function prevSec() { if (S.sec > 0) { S.sec--; save(); render(); } else go(1); }
+
+/* ---------- 3. 종합 의견 ---------- */
+function renderOverall() {
+  var cnt = { '적절함': 0, '보완 필요': 0, '해당 없음': 0 };
+  CL.sections.forEach(function (s) { s.items.forEach(function (it) { var j = (S.answers[it.id] || {}).j; if (j) cnt[j]++; }); });
+  var h = restoredNotice() + '<div class="card">' + jumpBar() + '<h2>3단계 · 종합 의견</h2><p class="lead">' + esc(targetLabel()) + '에 대한 검토 결과입니다.</p>' +
+    '<div class="tally"><span style="background:var(--green-soft);color:var(--green)">적절함 ' + cnt['적절함'] + '</span>' +
+    '<span style="background:var(--red-soft);color:var(--red)">보완 필요 ' + cnt['보완 필요'] + '</span>' +
+    (cnt['해당 없음'] ? '<span style="background:#eceef2">해당 없음 ' + cnt['해당 없음'] + '</span>' : '') + '</div>';
+  CL.overall.forEach(function (o) {
+    h += '<label class="f">' + esc(o.label) + (o.required ? ' <span style="color:var(--red)">*</span>' : '') + '</label>' +
+         (o.hint ? '<div class="hint">' + esc(o.hint) + '</div>' : '') +
+         '<textarea oninput="S.overall[\'' + o.id + '\']=this.value;save()">' + esc(S.overall[o.id] || '') + '</textarea>';
+  });
+  h += '<label class="final"><input type="checkbox" ' + (S.finalOk ? 'checked' : '') +
+       ' onchange="S.finalOk=this.checked;save();document.getElementById(\'sub\').disabled=!this.checked">' +
+       esc(targetLabel()) + ' ①~⑤를 끝까지 읽고 검토했습니다.</label>' +
+       '<div class="req" id="rq_overall"></div>' +
+       '<div class="btns"><button class="btn ghost" onclick="S.sec=' + (CL.sections.length - 1) + ';go(2)">이전</button>' +
+       '<button class="btn primary" id="sub" ' + (S.finalOk ? '' : 'disabled') + ' onclick="submitAll()">제출</button></div></div>';
+  $app.innerHTML = h;
+}
+function submitAll() {
+  var miss = CL.overall.filter(function (o) { return o.required && !String(S.overall[o.id] || '').trim(); });
+  var rq = document.getElementById('rq_overall');
+  if (miss.length) { rq.textContent = miss.map(function (o) { return o.label; }).join(', ') + '을(를) 적어 주세요.'; rq.className = 'req show'; return; }
+  var miss2 = firstIncomplete();
+  if (miss2) { rq.textContent = miss2.msg + ' (해당 페이지로 이동할게요)'; rq.className = 'req show'; setTimeout(function () { goPos(miss2.pos); }, 900); return; }
+  var b = document.getElementById('sub'); b.disabled = true; b.innerHTML = '<span class="spin"></span>제출 중';
+  call('submitReview', { team: S.team, reviewer: S.reviewer, target: S.target, sheet: S.sheet, startedAt: S.startedAt,
+    copies: S.copies, answers: S.answers, overall: S.overall })
+  .then(function (r) { clearTimeout(syncTimer); syncTimer = null; LAST = draftPayload(); LAST.targetLabel = targetLabel(); S.result = r; S.step = 4; S._editing = false; clearSaved(); render(); loadStatus(); })
+  .catch(function (e) { alert('제출하지 못했어요. 잠시 후 다시 눌러 주세요.\n' + (e.message || e)); b.disabled = false; b.textContent = '제출'; });
+}
+
+/* ---------- 4. 완료 ---------- */
+function renderDone() {
+  var tg = teamInfo(S.target);
+  var other = (tg.sheets || []).filter(function (x) { return x.no !== S.sheet; });
+  var next = other.length ? other[0] : null;
+  var stOther = next && STATUS && STATUS !== 'loading' && STATUS.sheets && STATUS.sheets[next.no];
+  var nextDone = stOther && stOther.submitted;
+  $app.innerHTML = '<div class="card done"><div class="big">✓</div><h2>제출했습니다</h2>' +
+    '<p class="lead">' + esc(targetLabel()) + ' 검토가 시트에 기록되었어요. 수고 많으셨습니다.</p>' +
+    (next && !nextDone ? '<p style="margin:0 0 14px"><button class="btn primary" onclick="toList()">' + esc(next.name) + ' 검토하러 가기 →</button></p>' : '') +
+    '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px">' +
+    '<button class="btn ghost" onclick="downloadMine()">내 검토 내용 Word로 받기</button>' +
+    '<button class="btn ghost" onclick="editSubmitted(LAST)">제출한 내용 고치기</button>' +
+    '<button class="btn ghost" onclick="toList()">활동지 목록</button></div></div>';
+}
+function go(n) { S.step = n; S._restored = false; markReached(); save(); render(); if (n >= 1 && n <= 3) syncNow(); }
+</script>
+</body>
+</html>

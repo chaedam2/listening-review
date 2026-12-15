@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교차 검토 결과</title>
+<style>
+  :root{
+    --ink:#2b3240; --muted:#6b7480; --line:#e1e6ea; --bg:#f3f7f6; --card:#fff;
+    --mint:#1e7a5f; --mint-soft:#e2f5ef; --red:#b3261e; --red-soft:#fbe9e7; --gray-soft:#eceef2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.55;font-size:15px}
+  header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{max-width:880px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .bar h1{font-size:17px;margin:0;flex:1;min-width:160px;display:flex;align-items:center;gap:8px}
+  .bar h1:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--mint)}
+  .bar select,.bar button{font:inherit;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  main{max-width:880px;margin:0 auto;padding:20px 20px 80px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+  .tabs button{font:inherit;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .tabs button b{display:block;font-size:16px}
+  .tabs button span{font-size:12.5px;color:var(--muted)}
+  .tabs button.on{background:var(--mint);border-color:var(--mint);color:#fff}
+  .tabs button.on span{color:#d9f2e8}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(30,60,50,.05)}
+  h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .two .card{margin-bottom:0}
+  .good{background:var(--mint-soft);border-color:transparent}
+  .good h2{color:var(--mint)}
+  ul.v{margin:0;padding-left:18px}
+  ul.v li{margin:6px 0;white-space:pre-wrap}
+  .by{font-size:12px;color:var(--muted);margin-left:4px}
+  .sec{font-size:13px;font-weight:700;color:var(--mint);margin:16px 0 6px}
+  .sec:first-of-type{margin-top:4px}
+  .it{border-top:1px solid var(--line);padding:12px 0}
+  .it .nm{font-weight:700}
+  .it .id{display:inline-block;font-size:12px;font-weight:700;color:var(--mint);background:var(--mint-soft);border-radius:6px;padding:1px 7px;margin-right:6px}
+  .it .ck{font-size:13px;color:var(--muted);margin:2px 0 6px}
+  .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--gray-soft);color:var(--muted)}
+  .chip.ok{background:var(--mint-soft);color:var(--mint)}
+  .chip.bad{background:var(--red-soft);color:var(--red)}
+  .count{font-size:13px;color:var(--muted);font-weight:400}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{font-size:12.5px;color:var(--muted)}
+  .toggle{font:inherit;font-size:13.5px;background:none;border:0;color:var(--mint);font-weight:700;cursor:pointer;padding:0}
+  .empty{color:var(--muted);text-align:center;padding:30px}
+  .demo{background:#fbf5e4;color:#8a6a1f;text-align:center;font-size:12.5px;padding:5px}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="demo" class="demo" hidden>미리보기 모드 — 예시 데이터입니다.</div>
+<div id="root"><main><div class="card empty">불러오는 중…</div></main></div>
+
+<script>/* ---------- Word(.docx) 만들기: 외부 라이브러리 없이 브라우저에서 생성 ---------- */
+var DOCX = (function () {
+  // '<'+'?' 처럼 나눠 써야 Apps Script 템플릿이 스크립트 태그로 오해하지 않음
+  var XMLDECL = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + '>';
+  var FONT = '맑은 고딕', MINT = '1E7A5F', MINT_BG = 'E2F5EF', LINE = 'D5DCE6', GRAY = '6B7480', RED = 'B3261E';
+  function x(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function run(text, o) {
+    o = o || {};
+    var rpr = '<w:rPr><w:rFonts w:ascii="' + FONT + '" w:eastAsia="' + FONT + '" w:hAnsi="' + FONT + '"/>' +
+      (o.bold ? '<w:b/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') +
+      '<w:sz w:val="' + (o.size || 20) + '"/><w:szCs w:val="' + (o.size || 20) + '"/></w:rPr>';
+    return String(text == null ? '' : text).split('\n').map(function (line, i) {
+      return '<w:r>' + rpr + (i ? '<w:br/>' : '') + '<w:t xml:space="preserve">' + x(line) + '</w:t></w:r>';
+    }).join('');
+  }
+  // p([[text, opts], ...] 또는 text, pOpts)
+  function p(runs, o) {
+    o = o || {};
+    if (!Array.isArray(runs)) runs = [[runs, o]];
+    var ppr = '<w:pPr>' + (o.keep ? '<w:keepNext/>' : '') +
+      (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '') +
+      '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 60 : o.after) + '" w:line="276" w:lineRule="auto"/>' +
+      (o.indent ? '<w:ind w:left="' + o.indent + '" w:hanging="200"/>' : '') +
+      (o.align ? '<w:jc w:val="' + o.align + '"/>' : '') + '</w:pPr>';
+    return '<w:p>' + ppr + runs.map(function (r) { return Array.isArray(r) ? run(r[0], r[1]) : run(r, o); }).join('') + '</w:p>';
+  }
+  function h1(t) { return p([[t, { bold: true, size: 32, color: '2B3240' }]], { after: 120 }); }
+  function h2(t) { return p([[t, { bold: true, size: 24, color: MINT }]], { before: 280, after: 100, keep: true }); }
+  function h3(t) { return p([[t, { bold: true, size: 21, color: '2B3240' }]], { before: 160, after: 60, keep: true }); }
+  function note(t) { return p([[t, { size: 18, color: GRAY }]], { after: 80 }); }
+  function bullet(runs) { return p([['• ', { color: MINT, bold: true }]].concat(runs), { indent: 300, after: 60 }); }
+  // table(widths, headerRow, rows) — 셀은 문자열 또는 {t, bold, color, fill}
+  function table(widths, head, rows) {
+    var total = widths.reduce(function (a, b) { return a + b; }, 0);
+    var b = '<w:top w:val="single" w:sz="4" w:color="' + LINE + '"/><w:left w:val="single" w:sz="4" w:color="' + LINE + '"/>' +
+      '<w:bottom w:val="single" w:sz="4" w:color="' + LINE + '"/><w:right w:val="single" w:sz="4" w:color="' + LINE + '"/>' +
+      '<w:insideH w:val="single" w:sz="4" w:color="' + LINE + '"/><w:insideV w:val="single" w:sz="4" w:color="' + LINE + '"/>';
+    function cell(c, w, isHead) {
+      if (c == null || typeof c !== 'object') c = { t: c };
+      var fill = isHead ? MINT_BG : c.fill;
+      return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + fill + '"/>' : '') +
+        '<w:tcMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tcMar></w:tcPr>' +
+        p([[c.t, { bold: isHead || c.bold, color: isHead ? MINT : c.color, size: c.size || 19 }]], { after: 0 }) + '</w:tc>';
+    }
+    function tr(cells, isHead) {
+      return '<w:tr><w:trPr><w:cantSplit/>' + (isHead ? '<w:tblHeader/>' : '') + '</w:trPr>' +
+        cells.map(function (c, i) { return cell(c, widths[i], isHead); }).join('') + '</w:tr>';
+    }
+    return '<w:tbl><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/><w:tblBorders>' + b + '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>' +
+      '<w:tblGrid>' + widths.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>' +
+      (head ? tr(head, true) : '') + rows.map(function (r) { return tr(r, false); }).join('') + '</w:tbl>' + p('', { after: 60 });
+  }
+  function judgeCell(j) {
+    if (j === '보완 필요') return { t: j, bold: true, color: RED };
+    if (j === '적절함') return { t: j, color: MINT };
+    return { t: j || '-' };
+  }
+
+  /* ---- zip (무압축) ---- */
+  var CRC = (function () { var t = [], c; for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function zip(files) {
+    var parts = [], central = [], off = 0;
+    function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+    function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    files.forEach(function (f) {
+      var name = utf8(f.name), data = utf8(f.data), crc = crc32(data);
+      var head = [].concat([0x50, 0x4b, 0x03, 0x04], u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0));
+      parts.push(new Uint8Array(head), name, data);
+      central.push(new Uint8Array([].concat([0x50, 0x4b, 0x01, 0x02], u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc),
+        u32(data.length), u32(data.length), u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off))), name);
+      off += head.length + name.length + data.length;
+    });
+    var csize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    var end = new Uint8Array([].concat([0x50, 0x4b, 0x05, 0x06], u16(0), u16(0), u16(files.length), u16(files.length), u32(csize), u32(off), u16(0)));
+    return new Blob(parts.concat(central, [end]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+  function build(bodyXml) {
+    var W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+    var doc = XMLDECL + '<w:document ' + W + '><w:body>' + bodyXml +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    var styles = XMLDECL + '<w:styles ' + W + '><w:docDefaults><w:rPrDefault><w:rPr>' +
+      '<w:rFonts w:ascii="' + FONT + '" w:eastAsia="' + FONT + '" w:hAnsi="' + FONT + '" w:cs="' + FONT + '"/><w:sz w:val="20"/><w:lang w:val="ko-KR" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault>' +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="60"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>';
+    return zip([
+      { name: '[Content_Types].xml', data: XMLDECL + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>' },
+      { name: '_rels/.rels', data: XMLDECL + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
+      { name: 'word/_rels/document.xml.rels', data: XMLDECL + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'word/document.xml', data: doc },
+      { name: 'word/styles.xml', data: styles }
+    ]);
+  }
+  function download(blob, filename) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename; a.target = '_blank';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  function today() { var d = new Date(); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
+
+  /** 조별 검토 결과 문서 (관리자·결과 페이지) */
+  function teamReport(CL, round, target, subs) {
+    var b = h1(round + ' 교차 검토 결과 · ' + target);
+    b += note('검토자: ' + subs.map(function (s) { return s.reviewer + '(' + s.team + ')'; }).join(', ') + '   ·   내려받은 날짜: ' + today());
+    function list(title, key) {
+      var items = subs.filter(function (s) { return String((s.overall || {})[key] || '').trim(); });
+      if (!items.length) return '';
+      return h2(title) + items.map(function (s) { return bullet([[String(s.overall[key]).trim()], ['  · ' + s.reviewer, { color: GRAY, size: 17 }]]); }).join('');
+    }
+    b += list('잘된 점', 'o_good') + list('가장 먼저 고칠 점', 'o_fix');
+    b += h2('보완이 필요한 부분');
+    var any = false;
+    CL.sections.forEach(function (sec) {
+      var block = '';
+      sec.items.forEach(function (it) {
+        var notes = subs.filter(function (s) { return ((s.answers || {})[it.id] || {}).j === '보완 필요'; });
+        if (!notes.length) return;
+        block += p([[it.id + ' ' + it.name, { bold: true }]], { before: 100, after: 20, keep: true }) +
+          p([[it.check, { size: 17, color: GRAY }]], { after: 40, keep: true }) +
+          notes.map(function (s) { return bullet([[s.answers[it.id].c || '(의견 없음)'], ['  · ' + s.reviewer, { color: GRAY, size: 17 }]]); }).join('');
+      });
+      if (block) { any = true; b += h3(sec.title) + block; }
+    });
+    if (!any) b += p('보완이 필요하다고 표시된 항목이 없어요.');
+    b += list('기타 의견', 'o_etc');
+    b += h2('전체 항목 판정');
+    var first = 2600, rest = Math.floor((9906 - first) / Math.max(subs.length, 1));
+    var widths = [first].concat(subs.map(function () { return rest; }));
+    var rows = [];
+    CL.sections.forEach(function (sec) {
+      rows.push([{ t: sec.title, bold: true, color: MINT, fill: 'F6F8F9' }].concat(subs.map(function () { return { t: '', fill: 'F6F8F9' }; })));
+      sec.items.forEach(function (it) {
+        rows.push([it.id + ' ' + it.name].concat(subs.map(function (s) { return judgeCell(((s.answers || {})[it.id] || {}).j); })));
+      });
+    });
+    b += table(widths, ['항목'].concat(subs.map(function (s) { return s.reviewer; })), rows);
+    return build(b);
+  }
+
+  /** 검토자 한 명의 검토 내용 문서 */
+  function myReview(CL, round, s) {
+    var b = h1(round + ' 교차 검토 · ' + (s.targetLabel || s.target + ' 활동지'));
+    b += note('검토자: ' + s.reviewer + ' (' + s.team + ')   ·   내려받은 날짜: ' + today());
+    if (CL.copyFields && CL.copyFields.length && s.copies) {
+      b += h2('활동지 옮겨 적기');
+      b += table([2600, 7306], ['항목', '옮겨 적은 내용'], CL.copyFields.map(function (f) { return [{ t: f.label, bold: true }, s.copies[f.id] || '']; }));
+    }
+    b += h2('영역별 검토');
+    CL.sections.forEach(function (sec) {
+      b += h3(sec.title);
+      b += table([2300, 1300, 6306], ['항목', '판정', '의견'], sec.items.map(function (it) {
+        var a = (s.answers || {})[it.id] || {};
+        var c = (a.ev ? '근거: ' + a.ev + (a.c ? '\n' : '') : '') + (a.c || '');
+        return [it.id + ' ' + it.name, judgeCell(a.j), c];
+      }));
+    });
+    b += h2('종합 의견');
+    CL.overall.forEach(function (o) {
+      var v = String((s.overall || {})[o.id] || '').trim();
+      if (!v && !o.required) return;
+      b += h3(o.label) + p(v || '-');
+    });
+    return build(b);
+  }
+  return { teamReport: teamReport, myReview: myReview, download: download };
+})();
+</script>
+<script>
+var DEMO = !window.API_URL;
+function call(fn, a) {
+  return new Promise(function (res, rej) {
+    if (!DEMO) { api(fn, [a]).then(res, rej); return; }
+    setTimeout(function () { res(mockResults()); }, 300);
+  });
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+  return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+var D = null, TAB = null, SHOW_ALL = false;
+try { TAB = localStorage.getItem('xr_results_tab2'); } catch (e) {}
+if (DEMO) document.getElementById('demo').hidden = false;
+load();
+
+function load(round) {
+  call('getResults', round || '').then(function (d) {
+    D = d;
+    if (!TAB || String(TAB).indexOf('|') < 0 || !d.teams.some(function (t) { return t.team === tabTeam(); })) TAB = d.teams[0] && d.teams[0].team + '|1';
+    render();
+  }).catch(function (e) {
+    document.getElementById('root').innerHTML = '<main><div class="card empty">불러오지 못했어요. ' + esc(e.message || e) + '</div></main>';
+  });
+}
+function pick(t) { TAB = t; try { localStorage.setItem('xr_results_tab2', t); } catch (e) {} SHOW_ALL = false; render(); }
+function tabTeam() { return String(TAB).split('|')[0]; }
+function tabNo() { return Number(String(TAB).split('|')[1]) || 1; }
+function sheetsOf(team) { var t = D.teams.filter(function (x) { return x.team === team; })[0]; return (t && t.sheets) || [{ no: 1, name: '활동지 1' }, { no: 2, name: '활동지 2' }]; }
+function labelOf(team, no) { var s = sheetsOf(team).filter(function (x) { return x.no === Number(no); })[0]; return team + ' · ' + (s ? s.name : '활동지 ' + no); }
+function subsOf(team, no) { return D.responses.filter(function (r) { return r.target === team && Number(r.sheet) === Number(no); }); }
+function reviewersOf(target) {
+  var out = [];
+  D.teams.forEach(function (t) { if (t.target === target) out = out.concat(t.members); });
+  return out;
+}
+
+function render() {
+  var CL = D.checklist;
+  var h = '<header><div class="bar"><h1>교차 검토 결과</h1>' +
+    '<select onchange="load(this.value)">' + D.rounds.map(function (r) {
+      return '<option value="' + esc(r) + '"' + (r === D.round ? ' selected' : '') + '>' + esc(r) + ' 피드백</option>'; }).join('') + '</select>' +
+    '<button onclick="load(D.round)">새로고침</button></div></header><main>';
+  h += '<p class="lead">우리 조 자료를 눌러 다른 조 선생님들의 검토 의견을 확인해 주세요. 제출될 때마다 바로 반영돼요.</p>';
+
+  h += '<div class="tabs">';
+  D.teams.forEach(function (t) {
+    var total = reviewersOf(t.team).length || 2;
+    sheetsOf(t.team).forEach(function (s) {
+      var key = t.team + '|' + s.no;
+      h += '<button class="' + (TAB === key ? 'on' : '') + '" onclick="pick(\'' + esc(key) + '\')"><b>' + esc(labelOf(t.team, s.no)) + '</b>' +
+        '<span>검토 ' + subsOf(t.team, s.no).length + ' / ' + total + '명 완료</span></button>';
+    });
+  });
+  h += '</div>';
+
+  var sub = subsOf(tabTeam(), tabNo());
+  if (!sub.length) {
+    h += '<div class="card empty">' + esc(labelOf(tabTeam(), tabNo())) + '에 대한 검토가 아직 제출되지 않았어요.</div></main>';
+    document.getElementById('root').innerHTML = h; return;
+  }
+
+  h += '<div style="display:flex;justify-content:flex-end;margin:-6px 0 12px"><button onclick="downloadWord()" style="font:inherit;font-size:13.5px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--mint);background:#fff;color:var(--mint);cursor:pointer">' + esc(labelOf(tabTeam(), tabNo())) + ' 결과 Word로 받기</button></div>';
+  // 잘된 점 / 먼저 고칠 점
+  h += '<div class="two" style="margin-bottom:14px">' + listCard('잘된 점', 'o_good', sub, 'good') + listCard('가장 먼저 고칠 점', 'o_fix', sub, '') + '</div>';
+
+  // 보완이 필요한 부분
+  var body = '', n = 0;
+  CL.sections.forEach(function (s) {
+    var rows = '';
+    s.items.forEach(function (it) {
+      var notes = sub.filter(function (x) { return (x.answers[it.id] || {}).j === '보완 필요'; });
+      if (!notes.length) return;
+      n++;
+      rows += '<div class="it"><div class="nm"><span class="id">' + esc(it.id) + '</span>' + esc(it.name) + '</div>' +
+        '<div class="ck">' + esc(it.check) + '</div><ul class="v">' +
+        notes.map(function (x) { return '<li>' + esc(x.answers[it.id].c || '(의견 없음)') + '<span class="by">· ' + esc(x.reviewer) + '</span></li>'; }).join('') +
+        '</ul></div>';
+    });
+    if (rows) body += '<div class="sec">' + esc(s.title) + '</div>' + rows;
+  });
+  h += '<div class="card"><h2>보완이 필요한 부분 <span class="count">' + n + '개 항목</span></h2>' +
+    (body || '<div class="empty" style="padding:14px">보완이 필요하다고 표시된 항목이 없어요. 👏</div>') + '</div>';
+
+  // 기타 의견
+  if (sub.some(function (x) { return (x.overall.o_etc || '').trim(); })) h += listCard('기타 의견', 'o_etc', sub, '');
+
+  // 전체 판정
+  h += '<div class="card"><button class="toggle" onclick="SHOW_ALL=!SHOW_ALL;render()">' + (SHOW_ALL ? '▾' : '▸') + ' 전체 항목 판정 보기</button>';
+  if (SHOW_ALL) {
+    h += '<table style="margin-top:10px"><thead><tr><th>항목</th>' + sub.map(function (x) { return '<th>' + esc(x.reviewer) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    CL.sections.forEach(function (s) {
+      h += '<tr><td colspan="' + (1 + sub.length) + '" class="sec" style="padding-top:14px">' + esc(s.title) + '</td></tr>';
+      s.items.forEach(function (it) {
+        h += '<tr><td><b style="color:var(--mint)">' + esc(it.id) + '</b> ' + esc(it.name) + '</td>' +
+          sub.map(function (x) { return '<td>' + chip((x.answers[it.id] || {}).j) + '</td>'; }).join('') + '</tr>';
+      });
+    });
+    h += '</tbody></table>';
+  }
+  h += '</div></main>';
+  document.getElementById('root').innerHTML = h;
+}
+function downloadWord() {
+  var sub = subsOf(tabTeam(), tabNo()), label = labelOf(tabTeam(), tabNo());
+  DOCX.download(DOCX.teamReport(D.checklist, D.round, label, sub), D.round + '_교차검토결과_' + label.replace(/\s|·/g, '') + '.docx');
+}
+function listCard(title, key, sub, cls) {
+  var items = sub.filter(function (x) { return (x.overall[key] || '').trim(); });
+  return '<div class="card ' + cls + '"><h2>' + esc(title) + '</h2>' + (items.length ? '<ul class="v">' +
+    items.map(function (x) { return '<li>' + esc(x.overall[key].trim()) + '<span class="by">· ' + esc(x.reviewer) + '</span></li>'; }).join('') +
+    '</ul>' : '<div style="color:var(--muted);font-size:14px">-</div>') + '</div>';
+}
+function chip(j) {
+  if (j === '적절함') return '<span class="chip ok">적절함</span>';
+  if (j === '보완 필요') return '<span class="chip bad">보완 필요</span>';
+  return '<span class="chip">' + esc(j || '-') + '</span>';
+}
+
+/* ---------- 미리보기용 예시 데이터 ---------- */
+function mockResults() {
+  var CL = window.MOCK_CHECKLIST;
+  function mk(team, reviewer, target, need, good, fix, no) {
+    var a = {};
+    CL.sections.forEach(function (s) { s.items.forEach(function (it) { a[it.id] = { j: '적절함', c: '' }; }); });
+    Object.keys(need).forEach(function (id) { a[id] = { j: '보완 필요', c: need[id] }; });
+    return { team: team, reviewer: reviewer, target: target, sheet: no || 1, need: Object.keys(need).length, answers: a, overall: { o_good: good, o_fix: fix, o_etc: '' } };
+  }
+  return { round: '1차', current: '1차', rounds: ['1차'], checklist: CL,
+    teams: [{ team: '1조', members: ['선생님A', '선생님B'], target: '3조', sheets: [{ no: 1, name: '활동지 1' }, { no: 2, name: '활동지 2' }] }, { team: '2조', members: ['선생님C', '선생님D'], target: '1조', sheets: [{ no: 1, name: '활동지 1' }, { no: 2, name: '활동지 2' }] }, { team: '3조', members: ['선생님E', '선생님F'], target: '2조', sheets: [{ no: 1, name: '활동지 1' }, { no: 2, name: '활동지 2' }] }],
+    responses: [
+      mk('2조', '선생님C', '1조', { '1-8': '채점 요소 2의 급간이 25-20-10-5로 일정하지 않아요.', '7-1': '② 수업 개요에 "둘 중 하나 삭제하기" 문구가 남아 있어요.' },
+        '듣기 전·중·후 흐름이 자연스럽고 활동지를 바로 쓸 수 있게 정리되어 있어요.', '1. 점수 급간 통일\n2. 빨간 안내 문구 삭제'),
+      mk('2조', '선생님D', '1조', { '1-8': '25-20-15-10-5로 맞추면 좋겠어요.', '3-3': '평가가 몇 차시에 이루어지는지 ③에 표시가 필요해요.' },
+        '학생 맞춤형 피드백이 구체적이에요.', '평가 시점 명시'),
+      mk('1조', '선생님A', '3조', { '2-4': '수업 설계 방향 마지막 문장이 "~한다"로 끝나요. "~함"으로 바꿔 주세요.' }, '차시 계획이 촘촘해요.', '명사형 종결 통일')
+    ] };
+}
+</script>
+</body>
+</html>
