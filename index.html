@@ -114,7 +114,7 @@
   <div class="bar">
     <h1>듣기평가 활동지 교차 검토</h1>
     <span class="who" id="who"></span>
-    <span class="savebox" id="savebox" hidden><span class="saved" id="saved"></span><button class="save-btn" onclick="saveNow()">임시 저장</button></span>
+    <span class="savebox" id="savebox" hidden><span class="saved" id="saved"></span><button class="save-btn" onclick="saveNow()">임시 저장</button><button class="save-btn" onclick="saveAndExit()">저장하고 나가기</button></span>
     <a class="open-link" id="openLink" href="#" target="_blank" rel="noopener" hidden>활동지 열기 ↗</a>
   </div>
   <div class="steps" id="steps"><div></div><div></div><div></div><div></div></div>
@@ -356,7 +356,8 @@ function syncNow(manual) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
     setSaved('저장됨 ' + hhmm(r.savedAt));
     if (manual) toastMsg('저장했어요. 다른 기기에서도 이어서 할 수 있어요.');
-  }).catch(function () { setSaved('저장 실패 · 다시 눌러 주세요', true); });
+    return true;
+  }).catch(function () { setSaved('저장 실패 · 다시 눌러 주세요', true); return false; });
 }
 function saveNow() { syncNow(true); }
 function setSaved(t, err) { var e = document.getElementById('saved'); if (e) { e.textContent = t; e.className = 'saved' + (err ? ' err' : ''); } }
@@ -452,6 +453,16 @@ function switchPerson() {
   clearSaved(); clearTimeout(syncTimer); syncTimer = null; S = freshState(); REMOTE = null; STATUS = null; render();
 }
 /** 같은 사람으로 활동지 고르는 화면으로 */
+/** 지금까지 쓴 내용을 시트에 저장한 뒤 활동지 목록으로 (카드에 '작성 중 · 이어서 하기'로 남음) */
+function saveAndExit() {
+  var fromEdit = S._editing;
+  setSaved('저장 중…');
+  syncNow().then(function (ok) {
+    if (ok === false) { alert('저장하지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.\n(작성한 내용은 이 기기에 그대로 남아 있어요)'); return; }
+    toList();
+    toastMsg(fromEdit ? '고치던 내용을 저장했어요. 목록에서 이어서 할 수 있어요.' : '저장했어요. 목록에서 언제든 이어서 할 수 있어요.');
+  });
+}
 function toList() {
   if (syncTimer) syncNow();
   var t = S.team, r = S.reviewer, g = S.target;
@@ -609,7 +620,7 @@ function renderCopy() {
     } else h += '<input type="' + (f.type === 'number' ? 'number' : 'text') + '" id="' + f.id + '" value="' + esc(v) + '" ' + on + '>';
     h += '<div id="st_' + f.id + '">' + (S.missing[f.id] ? '<div class="status bad">이 칸을 채워 주세요.</div>' : '') + '</div>';
   });
-  h += '<div class="btns"><button class="btn ghost" onclick="go(0)">이전</button>' +
+  h += '<div class="btns"><button class="btn ghost" onclick="saveAndExit()">← 목록으로</button>' +
        '<button class="btn primary" onclick="checkCopy()">다음: 영역별 검토</button></div></div>';
   $app.innerHTML = h;
 }
