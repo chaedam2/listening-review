@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1차 검토 결과 · 수정 체크리스트</title>
+<style>
+  :root{
+    --ink:#2b3240; --muted:#6b7480; --line:#e1e6ea; --bg:#f3f7f6; --card:#fff;
+    --blue:#1e7a5f; --blue-soft:#e2f5ef; --red:#b3261e; --red-soft:#fbe9e7; --amber:#8a6a1f; --amber-soft:#fbf5e4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.55;font-size:15px}
+  header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{max-width:980px;margin:0 auto;padding:14px 18px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .bar h1{font-size:17px;margin:0;flex:1;display:flex;align-items:center;gap:8px}
+  .bar h1:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--blue)}
+  .sync{font-size:12.5px;color:var(--muted)}
+  .sync.err{color:var(--red)}
+  nav{max-width:980px;margin:0 auto;padding:10px 18px 0;display:flex;gap:6px;overflow-x:auto}
+  nav button{border:0;background:none;padding:9px 12px 11px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;
+    border-bottom:3px solid transparent;white-space:nowrap}
+  nav button.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+  nav .pct{font-size:11.5px;margin-left:4px;color:var(--muted);font-weight:400}
+  main{max-width:980px;margin:0 auto;padding:20px 18px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(30,60,50,.05)}
+  h2{font-size:19px;margin:0 0 4px}
+  h3{font-size:16px;margin:0 0 12px}
+  .lead{color:var(--muted);margin:0 0 4px;font-size:14px}
+  /* 공통 분석 */
+  .issue{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+  .issue:first-of-type{border-top:0}
+  .cnt{font-size:22px;font-weight:800;color:var(--blue);text-align:center;line-height:1.1}
+  .cnt small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+  .meter{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--blue)}
+  .issue b{display:block;font-size:15px}
+  .issue p{margin:3px 0 0;font-size:14px}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:6px;background:var(--blue-soft);color:var(--blue);margin-right:6px;font-weight:600}
+  .where{font-size:12.5px;color:var(--muted)}
+  .ins{counter-reset:i}
+  .ins div{position:relative;padding:12px 0 12px 38px;border-top:1px solid var(--line)}
+  .ins div:first-child{border-top:0}
+  .ins div:before{counter-increment:i;content:counter(i);position:absolute;left:0;top:12px;width:26px;height:26px;border-radius:50%;
+    background:var(--amber-soft);color:var(--amber);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .ins b{display:block}
+  .ins p{margin:2px 0 0;font-size:14px}
+  .prog-table{width:100%;border-collapse:collapse;font-size:14px}
+  .prog-table td{padding:8px 4px;border-top:1px solid var(--line)}
+  .prog-table tr:first-child td{border-top:0}
+  .prog-table .bar2{height:8px;border-radius:4px;background:var(--line);overflow:hidden;min-width:80px}
+  .prog-table .bar2 i{display:block;height:100%;background:var(--blue)}
+  /* PMI */
+  .pmi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .pmi section{border-radius:12px;padding:14px}
+  .pmi h4{margin:0 0 6px;font-size:14px}
+  .pmi ul{margin:0;padding-left:18px;font-size:13.5px}
+  .pmi li{margin:3px 0}
+  .P{background:var(--blue-soft)} .P h4{color:var(--blue)}
+  .M{background:var(--red-soft)} .M h4{color:var(--red)}
+  .I{background:var(--amber-soft)} .I h4{color:var(--amber)}
+  @media (max-width:720px){ .pmi{grid-template-columns:1fr} }
+  /* 체크리스트 */
+  .progress{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
+  .progress .track{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+  .progress .track i{display:block;height:100%;background:var(--blue);transition:width .3s}
+  .progress span{font-size:13.5px;font-weight:700;color:var(--blue);min-width:72px;text-align:right}
+  ul.todo{list-style:none;margin:0;padding:0}
+  ul.todo li{display:flex;gap:10px;align-items:flex-start;padding:11px 4px;border-top:1px solid var(--line);transition:background .3s}
+  ul.todo li:first-child{border-top:0}
+  ul.todo li.flash{background:var(--blue-soft)}
+  ul.todo input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue);flex:none;cursor:pointer}
+  ul.todo label{flex:1;cursor:pointer;font-size:14.5px}
+  .code{display:inline-block;font-size:11.5px;padding:1px 6px;border-radius:6px;background:#eef1f4;color:var(--muted);margin-right:6px;font-weight:600}
+  .star{display:inline-block;font-size:11.5px;padding:1px 6px;border-radius:6px;background:var(--red-soft);color:var(--red);margin-right:6px;font-weight:700}
+  .mine{display:inline-block;font-size:11.5px;padding:1px 6px;border-radius:6px;background:var(--amber-soft);color:var(--amber);margin-right:6px;font-weight:700}
+  .done label{color:var(--muted);text-decoration:line-through}
+  .done .star,.done .code,.done .mine{opacity:.6}
+  .stamp{display:block;font-size:11.5px;color:var(--muted);text-decoration:none;margin-top:2px}
+  .del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 4px}
+  .donehead{margin:18px 0 4px;font-size:13px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between}
+  .add{display:flex;gap:8px;margin-top:14px}
+  .add input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px}
+  .add button,.btn{padding:10px 14px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn.ghost{background:var(--blue-soft);color:var(--blue)}
+  .namebox{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+  .namebox input{width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}
+  input:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .note{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .empty{color:var(--muted);font-size:14px;padding:8px 0}
+  @media print{ header{position:static} nav,.add,.namebox,.del{display:none} }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>1차 교차 검토 결과 · 수정 체크리스트</h1>
+    <div class="namebox"><label for="me">체크하는 사람</label><input id="me" type="text" placeholder="이름 (선택)"></div>
+    <span class="sync" id="sync" role="status" aria-live="polite">불러오는 중…</span>
+  </div>
+  <nav id="tabs" aria-label="화면 선택"></nav>
+</header>
+<main id="main"></main>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  var D = { common: [], insights: [], sheets: [], updated: '' };
+  var CONTENT_KEY = '__content';            // 분석 내용도 시트에 저장(입장 코드가 있어야 보임)
+  var TEAM_KEY = '수정체크';               // 임시저장 탭에 '차수|수정체크|1조|1' 같은 이름으로 저장돼요
+  var DEMO = !window.API_URL;
+  var state = {};                          // 'n조|번호' -> { items:{id:{done,at,by}}, custom:[{id,text,at,by,deleted}] }
+  var tab = location.hash.replace('#', '') || 'common';
+  var main = document.getElementById('main');
+
+  function key(s) { return s.team + '|' + s.no; }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function blank() { return { items: {}, custom: [] }; }
+  function st(k) { return state[k] || (state[k] = blank()); }
+  function myName() { try { return localStorage.getItem('fix_me') || ''; } catch (e) { return ''; } }
+  var meInput = document.getElementById('me');
+  meInput.value = myName();
+  meInput.addEventListener('change', function () { try { localStorage.setItem('fix_me', meInput.value.trim()); } catch (e) {} });
+
+  function setSync(msg, err) { var el = document.getElementById('sync'); el.textContent = msg; el.className = 'sync' + (err ? ' err' : ''); }
+  function fmt(t) { if (!t) return ''; var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+  /* ---------- 서버(구글 시트) ---------- */
+  function load(team) {
+    if (DEMO) { try { var all = JSON.parse(localStorage.getItem('fix_demo') || '{}'); return Promise.resolve({ 1: all[team + '|1'], 2: all[team + '|2'] }); } catch (e) { return Promise.resolve({}); } }
+    return api('getStatus', [TEAM_KEY, team]).then(function (r) {
+      var out = {};
+      [1, 2].forEach(function (n) { var d = r && r.sheets && r.sheets[n] && r.sheets[n].draft; out[n] = d && d.state && d.state.fix; });
+      return out;
+    });
+  }
+  function save(team, no, fix) {
+    if (DEMO) { var all = {}; try { all = JSON.parse(localStorage.getItem('fix_demo') || '{}'); } catch (e) {} all[team + '|' + no] = fix; localStorage.setItem('fix_demo', JSON.stringify(all)); return Promise.resolve(); }
+    return api('saveDraft', [{ team: TEAM_KEY, reviewer: team, sheet: no, step: 0, fix: fix }]);
+  }
+  // 두 사람이 동시에 체크해도 서로 지우지 않도록, 항목마다 더 늦게 바뀐 쪽을 남겨요
+  function merge(a, b) {
+    a = a || blank(); b = b || blank();
+    var out = { items: {}, custom: [] }, ids = {};
+    Object.keys(a.items || {}).concat(Object.keys(b.items || {})).forEach(function (id) { ids[id] = 1; });
+    Object.keys(ids).forEach(function (id) {
+      var x = (a.items || {})[id], y = (b.items || {})[id];
+      out.items[id] = !x ? y : !y ? x : ((y.at || 0) >= (x.at || 0) ? y : x);
+    });
+    var cs = {};
+    (a.custom || []).concat(b.custom || []).forEach(function (c) { var o = cs[c.id]; if (!o || (c.at || 0) >= (o.at || 0)) cs[c.id] = c; });
+    out.custom = Object.keys(cs).map(function (id) { return cs[id]; }).sort(function (p, q) { return (p.made || 0) - (q.made || 0); });
+    return out;
+  }
+
+  var queue = Promise.resolve(), pending = 0;
+  function push(s) {
+    var k = key(s), mine = JSON.parse(JSON.stringify(st(k)));
+    pending++; setSync('저장 중…');
+    queue = queue.then(function () {
+      return load(s.team).then(function (srv) {
+        var merged = merge(srv[s.no], mine);
+        state[k] = merge(merged, state[k]);     // 그 사이 화면에서 바꾼 것도 살림
+        return save(s.team, s.no, merged);
+      });
+    }).then(function () {
+      pending--; if (!pending) setSync('저장됨 ' + fmt(Date.now()));
+      render(true);
+    }, function (e) {
+      pending--; setSync('저장하지 못했어요. 다시 체크해 주세요. (' + (e && e.message || e) + ')', true);
+    });
+  }
+
+  function refreshAll(quiet) {
+    if (!quiet) setSync('불러오는 중…');
+    var teams = {}; D.sheets.forEach(function (s) { teams[s.team] = 1; });
+    return Promise.all(Object.keys(teams).map(function (t) {
+      return load(t).then(function (r) { [1, 2].forEach(function (n) { if (r[n]) state[t + '|' + n] = merge(r[n], pending ? state[t + '|' + n] : null); }); });
+    })).then(function () { if (!pending) setSync(DEMO ? '미리보기(이 기기에만 저장)' : '최신 상태 ' + fmt(Date.now())); render(true); },
+      function (e) { setSync('불러오지 못했어요: ' + (e && e.message || e), true); render(true); });
+  }
+
+  /* ---------- 진행률 ---------- */
+  function rows(s) {
+    var S = st(key(s)), list = [];
+    s.items.forEach(function (it) { var v = S.items[it.id] || {}; list.push({ id: it.id, code: it.code, top: it.top, text: it.text, done: !!v.done, at: v.at, by: v.by, custom: false }); });
+    (S.custom || []).forEach(function (c) { if (!c.deleted) list.push({ id: c.id, code: '', top: false, text: c.text, done: !!c.done, at: c.at, by: c.by, custom: true, madeBy: c.madeBy }); });
+    return list;
+  }
+  function pct(s) { var r = rows(s), d = r.filter(function (x) { return x.done; }).length; return { done: d, all: r.length, p: r.length ? Math.round(d * 100 / r.length) : 0 }; }
+
+  /* ---------- 화면 ---------- */
+  function tabs() {
+    var h = '<button data-t="common" class="' + (tab === 'common' ? 'on' : '') + '">회의용 공통 분석</button>';
+    D.sheets.forEach(function (s) {
+      var k = key(s), c = pct(s);
+      h += '<button data-t="' + esc(k) + '" class="' + (tab === k ? 'on' : '') + '">' + esc(s.team) + ' 활동지 ' + s.no + '<span class="pct">' + c.p + '%</span></button>';
+    });
+    var nav = document.getElementById('tabs'); nav.innerHTML = h;
+    Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) {
+      b.onclick = function () { tab = b.getAttribute('data-t'); history.replaceState(null, '', '#' + tab); render(); window.scrollTo(0, 0); };
+    });
+  }
+
+  function viewCommon() {
+    var h = '<div class="card"><h2>공통으로 반복된 보완 사항</h2><p class="lead">활동지 6개, 검토 12건(검토자별 마지막 제출본) 기준 · 숫자는 그 지적이 나온 활동지 수예요. (' + esc(D.updated) + ')</p>';
+    D.common.forEach(function (c) {
+      h += '<div class="issue"><div class="cnt">' + c.n + '<small>/ 6</small><div class="meter"><i style="width:' + Math.round(c.n / 6 * 100) + '%"></i></div></div>' +
+        '<div><b>' + esc(c.title) + '</b><p><span class="tag">' + esc(c.codes) + '</span>' + esc(c.what) + '</p><div class="where">' + esc(c.where) + '</div></div></div>';
+    });
+    h += '</div><div class="card"><h2>회의에서 정하면 좋을 것 (인사이트)</h2><p class="lead">반복된 지적을 조 공통 원칙으로 바꾸면 2차 수정이 훨씬 수월해져요.</p><div class="ins">';
+    D.insights.forEach(function (x) { h += '<div><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p></div>'; });
+    h += '</div></div><div class="card"><h2>수정 진행 현황</h2><table class="prog-table">';
+    D.sheets.forEach(function (s) {
+      var c = pct(s);
+      h += '<tr><td><b>' + esc(s.team) + ' 활동지 ' + s.no + '</b> <span class="where">' + esc(s.title) + '</span></td>' +
+        '<td style="width:30%"><div class="bar2"><i style="width:' + c.p + '%"></i></div></td><td style="width:70px;text-align:right">' + c.done + ' / ' + c.all + '</td></tr>';
+    });
+    h += '</table><p class="note">각 활동지 탭에서 체크하면 여기도 함께 바뀌어요.</p></div>';
+    main.innerHTML = h;
+  }
+
+  function itemHtml(r) {
+    var tagH = (r.top ? '<span class="star">먼저</span>' : '') + (r.code ? '<span class="code">' + esc(r.code) + '</span>' : '') + (r.custom ? '<span class="mine">추가</span>' : '');
+    var stamp = r.done ? '<span class="stamp">✓ ' + esc(fmt(r.at)) + (r.by ? ' · ' + esc(r.by) : '') + '</span>' : (r.custom && r.madeBy ? '<span class="stamp">' + esc(r.madeBy) + ' 추가</span>' : '');
+    return '<li data-id="' + esc(r.id) + '" class="' + (r.done ? 'done' : '') + '"><input type="checkbox" id="c_' + esc(r.id) + '"' + (r.done ? ' checked' : '') + '>' +
+      '<label for="c_' + esc(r.id) + '">' + tagH + esc(r.text) + stamp + '</label>' + (r.custom ? '<button class="del" title="삭제" aria-label="이 항목 삭제">✕</button>' : '') + '</li>';
+  }
+
+  function viewSheet(s) {
+    var k = key(s), list = rows(s), c = pct(s);
+    var todo = list.filter(function (r) { return !r.done; });
+    var done = list.filter(function (r) { return r.done; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+    var li = function (a) { return a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); };
+    var h = '<div class="card"><h2>' + esc(s.team) + ' 활동지 ' + s.no + ' · ' + esc(s.title) + '</h2>' +
+      '<p class="lead">' + esc(s.meta) + ' · 검토자 ' + esc(s.reviewers) + ' · 보완 필요 ' + s.need + '건(두 검토자 합계)</p></div>' +
+      '<div class="card"><h3>PMI 요약</h3><div class="pmi">' +
+      '<section class="P"><h4>P · 잘된 점</h4><ul>' + li(s.P) + '</ul></section>' +
+      '<section class="M"><h4>M · 보완할 점</h4><ul>' + li(s.M) + '</ul></section>' +
+      '<section class="I"><h4>I · 생각해 볼 점</h4><ul>' + li(s.I) + '</ul></section></div></div>' +
+      '<div class="card"><h3>수정 체크리스트</h3>' +
+      '<div class="progress"><div class="track"><i style="width:' + c.p + '%"></i></div><span>' + c.done + ' / ' + c.all + ' 완료</span></div>' +
+      (todo.length ? '<ul class="todo" id="todo">' + todo.map(itemHtml).join('') + '</ul>' : '<p class="empty">남은 항목이 없어요. 수고하셨어요! 🎉</p>') +
+      (done.length ? '<div class="donehead"><span>완료한 항목 ' + done.length + '개</span></div><ul class="todo" id="done">' + done.map(itemHtml).join('') + '</ul>' : '') +
+      '<form class="add" id="addf"><label for="addt" style="position:absolute;left:-9999px">수정할 항목 추가</label><input id="addt" type="text" placeholder="수정할 항목 직접 추가하기" maxlength="200"><button type="submit">추가</button></form>' +
+      '<p class="note"><span class="star">먼저</span>는 검토자가 \'가장 먼저 고칠 점\'으로 꼽은 항목이에요. 체크하면 줄이 그어지고 아래 완료 목록으로 내려가요. 같은 조 선생님과 함께 보는 목록이라 체크 상태가 구글 시트에 저장돼요.</p></div>';
+    main.innerHTML = h;
+
+    Array.prototype.forEach.call(main.querySelectorAll('ul.todo li'), function (el) {
+      var id = el.getAttribute('data-id');
+      el.querySelector('input').onchange = function (ev) {
+        var on = ev.target.checked, S = st(k), now = Date.now(), by = myName();
+        var cu = (S.custom || []).filter(function (x) { return x.id === id; })[0];
+        if (cu) { cu.done = on; cu.at = now; cu.by = on ? by : ''; }
+        else S.items[id] = { done: on, at: now, by: on ? by : '' };
+        el.classList.add('flash');
+        setTimeout(function () { render(); var n = main.querySelector('li[data-id="' + id + '"] input'); if (n) n.focus({ preventScroll: true }); }, 220);
+        push(s);
+      };
+      var del = el.querySelector('.del');
+      if (del) del.onclick = function () {
+        if (!confirm('이 항목을 삭제할까요?')) return;
+        var cu = (st(k).custom || []).filter(function (x) { return x.id === id; })[0];
+        if (cu) { cu.deleted = true; cu.at = Date.now(); render(); push(s); }
+      };
+    });
+    document.getElementById('addf').onsubmit = function (ev) {
+      ev.preventDefault();
+      var t = document.getElementById('addt').value.trim(); if (!t) return;
+      var now = Date.now();
+      st(k).custom.push({ id: 'u' + now.toString(36) + Math.random().toString(36).slice(2, 6), text: t, made: now, madeBy: myName(), at: now, done: false });
+      render(); push(s);
+      var a = document.getElementById('addt'); if (a) a.focus();
+    };
+  }
+
+  var lastHtmlTab = null;
+  function render(fromSync) {
+    // 입력 중일 때는 동기화 때문에 화면을 다시 그리지 않음
+    var ae = document.activeElement;
+    if (fromSync && ae && ae.id === 'addt' && ae.value) { tabs(); return; }
+    tabs();
+    if (tab === 'common') viewCommon();
+    else { var s = D.sheets.filter(function (x) { return key(x) === tab; })[0]; if (s) viewSheet(s); else { tab = 'common'; viewCommon(); } }
+    lastHtmlTab = tab;
+  }
+
+  function loadContent() {
+    if (DEMO) { D = window.FIX_DATA || D; return Promise.resolve(); }
+    return api('getStatus', [TEAM_KEY, CONTENT_KEY]).then(function (r) {
+      var d = r && r.sheets && r.sheets[1] && r.sheets[1].draft;
+      if (d && d.state && d.state.data) D = d.state.data;
+    });
+  }
+  main.innerHTML = '<div class="card"><p class="lead">불러오는 중…</p></div>';
+  loadContent().then(function () { render(); return refreshAll(); }, function (e) { setSync('불러오지 못했어요: ' + (e && e.message || e), true); });
+  setInterval(function () { if (!pending && document.visibilityState === 'visible') refreshAll(true); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && !pending) refreshAll(true); });
+})();
+</script>
+</body>
+</html>
