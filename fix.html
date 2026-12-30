@@ -22,6 +22,8 @@
   nav button{border:0;background:none;padding:9px 12px 11px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;
     border-bottom:3px solid transparent;white-space:nowrap}
   nav button.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+  nav .pick{display:flex;align-items:center;gap:6px;margin-left:10px;font-size:13px;color:var(--muted);white-space:nowrap}
+  nav .pick select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
   nav .pct{font-size:11.5px;margin-left:4px;color:var(--muted);font-weight:400}
   main{max-width:980px;margin:0 auto;padding:20px 18px 60px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(30,60,50,.05)}
@@ -115,6 +117,8 @@
   var main = document.getElementById('main');
 
   function key(s) { return s.team + '|' + s.no; }
+  function label(s) { return /단독/.test(s.meta || '') ? '듣기(단독)' : '듣기(통합)'; }
+  function teamPick() { try { return localStorage.getItem('fix_team') || ''; } catch (e) { return ''; } }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function blank() { return { items: {}, custom: [] }; }
   function st(k) { return state[k] || (state[k] = blank()); }
@@ -192,12 +196,23 @@
 
   /* ---------- 화면 ---------- */
   function tabs() {
-    var h = '<button data-t="common" class="' + (tab === 'common' ? 'on' : '') + '">회의용 공통 분석</button>';
-    D.sheets.forEach(function (s) {
+    var teams = []; D.sheets.forEach(function (s) { if (teams.indexOf(s.team) < 0) teams.push(s.team); });
+    var cur = teamPick();
+    if (tab !== 'common') { var tt = tab.split('|')[0]; if (teams.indexOf(tt) >= 0) cur = tt; }
+    var h = '<button data-t="common" class="' + (tab === 'common' ? 'on' : '') + '">회의용 공통 분석</button>' +
+      '<label class="pick"><span>우리 조</span><select id="teamsel"><option value="">조 선택</option>' +
+      teams.map(function (t) { return '<option' + (t === cur ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>';
+    if (cur) D.sheets.forEach(function (s) {
+      if (s.team !== cur) return;
       var k = key(s), c = pct(s);
-      h += '<button data-t="' + esc(k) + '" class="' + (tab === k ? 'on' : '') + '">' + esc(s.team) + ' 활동지 ' + s.no + '<span class="pct">' + c.p + '%</span></button>';
+      h += '<button data-t="' + esc(k) + '" class="' + (tab === k ? 'on' : '') + '">' + esc(label(s)) + '<span class="pct">' + c.p + '%</span></button>';
     });
     var nav = document.getElementById('tabs'); nav.innerHTML = h;
+    document.getElementById('teamsel').onchange = function (ev) {
+      var t = ev.target.value; try { localStorage.setItem('fix_team', t); } catch (e) {}
+      var first = D.sheets.filter(function (s) { return s.team === t; })[0];
+      tab = first ? key(first) : 'common'; history.replaceState(null, '', '#' + tab); render(); window.scrollTo(0, 0);
+    };
     Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) {
       b.onclick = function () { tab = b.getAttribute('data-t'); history.replaceState(null, '', '#' + tab); render(); window.scrollTo(0, 0); };
     });
@@ -209,15 +224,15 @@
       h += '<div class="issue"><div class="cnt">' + c.n + '<small>/ 6</small><div class="meter"><i style="width:' + Math.round(c.n / 6 * 100) + '%"></i></div></div>' +
         '<div><b>' + esc(c.title) + '</b><p><span class="tag">' + esc(c.codes) + '</span>' + esc(c.what) + '</p><div class="where">' + esc(c.where) + '</div></div></div>';
     });
-    h += '</div><div class="card"><h2>회의에서 정하면 좋을 것 (인사이트)</h2><p class="lead">반복된 지적을 조 공통 원칙으로 바꾸면 2차 수정이 훨씬 수월해져요.</p><div class="ins">';
+    h += '</div><div class="card"><h2>회의에서 정하면 좋을 것</h2><p class="lead">반복된 지적을 조 공통 원칙으로 바꾸면 2차 수정이 훨씬 수월해져요.</p><div class="ins">';
     D.insights.forEach(function (x) { h += '<div><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p></div>'; });
     h += '</div></div><div class="card"><h2>수정 진행 현황</h2><table class="prog-table">';
     D.sheets.forEach(function (s) {
       var c = pct(s);
-      h += '<tr><td><b>' + esc(s.team) + ' 활동지 ' + s.no + '</b> <span class="where">' + esc(s.title) + '</span></td>' +
+      h += '<tr><td><b>' + esc(s.team) + ' ' + esc(label(s)) + '</b> <span class="where">' + esc(s.title) + '</span></td>' +
         '<td style="width:30%"><div class="bar2"><i style="width:' + c.p + '%"></i></div></td><td style="width:70px;text-align:right">' + c.done + ' / ' + c.all + '</td></tr>';
     });
-    h += '</table><p class="note">각 활동지 탭에서 체크하면 여기도 함께 바뀌어요.</p></div>';
+    h += '</table><p class="note">위의 ‘우리 조’에서 조를 고르면 그 조의 듣기(단독)·듣기(통합) 체크리스트를 볼 수 있어요.</p></div>';
     main.innerHTML = h;
   }
 
@@ -233,7 +248,7 @@
     var todo = list.filter(function (r) { return !r.done; });
     var done = list.filter(function (r) { return r.done; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
     var li = function (a) { return a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); };
-    var h = '<div class="card"><h2>' + esc(s.team) + ' 활동지 ' + s.no + ' · ' + esc(s.title) + '</h2>' +
+    var h = '<div class="card"><h2>' + esc(s.team) + ' ' + esc(label(s)) + ' · ' + esc(s.title) + '</h2>' +
       '<p class="lead">' + esc(s.meta) + ' · 검토자 ' + esc(s.reviewers) + ' · 보완 필요 ' + s.need + '건(두 검토자 합계)</p></div>' +
       '<div class="card"><h3>PMI 요약</h3><div class="pmi">' +
       '<section class="P"><h4>P · 잘된 점</h4><ul>' + li(s.P) + '</ul></section>' +
