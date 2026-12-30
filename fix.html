@@ -81,6 +81,22 @@
   .done .star,.done .code,.done .mine{opacity:.6}
   .stamp{display:block;font-size:11.5px;color:var(--muted);text-decoration:none;margin-top:2px}
   .del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 4px}
+  ul.todo .body{flex:1;min-width:0}
+  ul.todo .body label{display:block}
+  .fbtn{margin-top:4px;border:0;background:none;padding:2px 0;color:var(--blue);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .fb{margin-top:6px;background:#f7f9fa;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .fbh{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .fbi{padding:6px 0;border-top:1px dashed var(--line)}
+  .fbi:first-of-type{border-top:0}
+  .who{display:inline-block;font-size:11.5px;font-weight:700;color:var(--blue);margin-right:6px}
+  .j{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;font-weight:600}
+  .j.need{background:var(--red-soft);color:var(--red)} .j.ok{background:var(--blue-soft);color:var(--blue)}
+  .fbt{font-size:13.5px;white-space:pre-wrap;margin-top:2px;color:var(--ink)}
+  .done .fb .fbt{text-decoration:none}
+  details.ov{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  details.ov summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px}
+  .ovr{margin-top:10px;background:#f7f9fa;border-radius:10px;padding:10px 12px}
+  .ovi{margin-top:6px}.ovi b{font-size:13px}
   .donehead{margin:18px 0 4px;font-size:13px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between}
   .add{display:flex;gap:8px;margin-top:14px}
   .add input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px}
@@ -226,34 +242,74 @@
     });
     h += '</div><div class="card"><h2>회의에서 정하면 좋을 것</h2><p class="lead">반복된 지적을 조 공통 원칙으로 바꾸면 2차 수정이 훨씬 수월해져요.</p><div class="ins">';
     D.insights.forEach(function (x) { h += '<div><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p></div>'; });
-    h += '</div></div><div class="card"><h2>수정 진행 현황</h2><table class="prog-table">';
-    D.sheets.forEach(function (s) {
-      var c = pct(s);
-      h += '<tr><td><b>' + esc(s.team) + ' ' + esc(label(s)) + '</b> <span class="where">' + esc(s.title) + '</span></td>' +
-        '<td style="width:30%"><div class="bar2"><i style="width:' + c.p + '%"></i></div></td><td style="width:70px;text-align:right">' + c.done + ' / ' + c.all + '</td></tr>';
-    });
-    h += '</table><p class="note">위의 ‘우리 조’에서 조를 고르면 그 조의 듣기(단독)·듣기(통합) 체크리스트를 볼 수 있어요.</p></div>';
+    h += '</div><p class="note">위의 ‘우리 조’에서 조를 고르면 그 조의 듣기(단독)·듣기(통합) 체크리스트를 볼 수 있어요.</p></div>';
     main.innerHTML = h;
+  }
+
+  var R = null, openFb = {}, curSheet = null;
+  function reviews(s) {
+    if (!R || !R.responses) return [];
+    return R.responses.filter(function (x) { return x.target === s.team && Number(x.sheet) === s.no; });
+  }
+  function itemName(code) {
+    if (!R || !R.checklist) return '';
+    var n = ''; (R.checklist.sections || []).forEach(function (sec) { (sec.items || []).forEach(function (it) { if (it.id === code) n = it.name; }); });
+    return n;
+  }
+  function fbFor(s, code) {
+    var out = [];
+    reviews(s).forEach(function (x, i) {
+      if (code === '기타') { var o = x.overall && x.overall.o_etc; if (o && String(o).trim()) out.push({ who: i + 1, j: '', c: o }); return; }
+      var a = x.answers && x.answers[code];
+      if (a && a.c && String(a.c).trim()) out.push({ who: i + 1, j: a.j || '', c: a.c });
+    });
+    return out;
+  }
+  function fbHtml(r) {
+    if (!curSheet || !r.code) return '';
+    var list = fbFor(curSheet, r.code);
+    if (!list.length) return '';
+    var open = !!openFb[key(curSheet) + '|' + r.id];
+    var h = '<button type="button" class="fbtn" aria-expanded="' + open + '">' + (open ? '의견 접기 ▴' : '검토 의견 ' + list.length + ' ▾') + '</button>';
+    if (open) {
+      var nm = r.code === '기타' ? '기타 의견' : r.code + ' ' + itemName(r.code);
+      h += '<div class="fb"><div class="fbh">' + esc(nm) + '</div>' + list.map(function (f) {
+        return '<div class="fbi"><span class="who">검토 ' + f.who + '</span>' + (f.j ? '<span class="j ' + (f.j === '보완 필요' ? 'need' : 'ok') + '">' + esc(f.j) + '</span>' : '') + '<div class="fbt">' + esc(f.c) + '</div></div>';
+      }).join('') + '</div>';
+    }
+    return h;
   }
 
   function itemHtml(r) {
     var tagH = (r.top ? '<span class="star">먼저</span>' : '') + (r.code ? '<span class="code">' + esc(r.code) + '</span>' : '') + (r.custom ? '<span class="mine">추가</span>' : '');
     var stamp = r.done ? '<span class="stamp">✓ ' + esc(fmt(r.at)) + (r.by ? ' · ' + esc(r.by) : '') + '</span>' : (r.custom && r.madeBy ? '<span class="stamp">' + esc(r.madeBy) + ' 추가</span>' : '');
     return '<li data-id="' + esc(r.id) + '" class="' + (r.done ? 'done' : '') + '"><input type="checkbox" id="c_' + esc(r.id) + '"' + (r.done ? ' checked' : '') + '>' +
-      '<label for="c_' + esc(r.id) + '">' + tagH + esc(r.text) + stamp + '</label>' + (r.custom ? '<button class="del" title="삭제" aria-label="이 항목 삭제">✕</button>' : '') + '</li>';
+      '<div class="body"><label for="c_' + esc(r.id) + '">' + tagH + esc(r.text) + stamp + '</label>' + fbHtml(r) + '</div>' + (r.custom ? '<button class="del" title="삭제" aria-label="이 항목 삭제">✕</button>' : '') + '</li>';
+  }
+
+  function overallHtml(s) {
+    var rs = reviews(s); if (!rs.length) return '';
+    var labels = (R.checklist && R.checklist.overall) || [{ id: 'o_good', label: '잘된 점' }, { id: 'o_fix', label: '가장 먼저 고칠 점' }, { id: 'o_etc', label: '기타 의견' }];
+    return '<details class="ov"><summary>검토 종합 의견 원문 보기</summary>' + rs.map(function (x, i) {
+      return '<div class="ovr"><div class="who">검토 ' + (i + 1) + '</div>' + labels.map(function (l) {
+        var v = x.overall && x.overall[l.id]; if (!v || !String(v).trim()) return '';
+        return '<div class="ovi"><b>' + esc(l.label) + '</b><div class="fbt">' + esc(v) + '</div></div>';
+      }).join('') + '</div>';
+    }).join('') + '</details>';
   }
 
   function viewSheet(s) {
+    curSheet = s;
     var k = key(s), list = rows(s), c = pct(s);
     var todo = list.filter(function (r) { return !r.done; });
     var done = list.filter(function (r) { return r.done; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
     var li = function (a) { return a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); };
     var h = '<div class="card"><h2>' + esc(s.team) + ' ' + esc(label(s)) + ' · ' + esc(s.title) + '</h2>' +
-      '<p class="lead">' + esc(s.meta) + ' · 검토자 ' + esc(s.reviewers) + ' · 보완 필요 ' + s.need + '건(두 검토자 합계)</p></div>' +
+      '<p class="lead">' + esc(s.meta) + ' · 보완 필요 ' + s.need + '건(검토 2건 합계)</p></div>' +
       '<div class="card"><h3>PMI 요약</h3><div class="pmi">' +
       '<section class="P"><h4>P · 잘된 점</h4><ul>' + li(s.P) + '</ul></section>' +
       '<section class="M"><h4>M · 보완할 점</h4><ul>' + li(s.M) + '</ul></section>' +
-      '<section class="I"><h4>I · 생각해 볼 점</h4><ul>' + li(s.I) + '</ul></section></div></div>' +
+      '<section class="I"><h4>I · 생각해 볼 점</h4><ul>' + li(s.I) + '</ul></section></div>' + overallHtml(s) + '</div>' +
       '<div class="card"><h3>수정 체크리스트</h3>' +
       '<div class="progress"><div class="track"><i style="width:' + c.p + '%"></i></div><span>' + c.done + ' / ' + c.all + ' 완료</span></div>' +
       (todo.length ? '<ul class="todo" id="todo">' + todo.map(itemHtml).join('') + '</ul>' : '<p class="empty">남은 항목이 없어요. 수고하셨어요! 🎉</p>') +
@@ -261,6 +317,8 @@
       '<form class="add" id="addf"><label for="addt" style="position:absolute;left:-9999px">수정할 항목 추가</label><input id="addt" type="text" placeholder="수정할 항목 직접 추가하기" maxlength="200"><button type="submit">추가</button></form>' +
       '<p class="note"><span class="star">먼저</span>는 검토자가 \'가장 먼저 고칠 점\'으로 꼽은 항목이에요. 체크하면 줄이 그어지고 아래 완료 목록으로 내려가요. 같은 조 선생님과 함께 보는 목록이라 체크 상태가 구글 시트에 저장돼요.</p></div>';
     main.innerHTML = h;
+    var ovd = main.querySelector('details.ov');
+    if (ovd) { ovd.open = !!openFb[k + '|ov']; ovd.ontoggle = function () { openFb[k + '|ov'] = ovd.open; }; }
 
     Array.prototype.forEach.call(main.querySelectorAll('ul.todo li'), function (el) {
       var id = el.getAttribute('data-id');
@@ -273,6 +331,8 @@
         setTimeout(function () { render(); var n = main.querySelector('li[data-id="' + id + '"] input'); if (n) n.focus({ preventScroll: true }); }, 220);
         push(s);
       };
+      var fb = el.querySelector('.fbtn');
+      if (fb) fb.onclick = function () { var kk = k + '|' + id; openFb[kk] = !openFb[kk]; render(); var n = main.querySelector('li[data-id="' + id + '"] .fbtn'); if (n) n.focus({ preventScroll: true }); };
       var del = el.querySelector('.del');
       if (del) del.onclick = function () {
         if (!confirm('이 항목을 삭제할까요?')) return;
@@ -309,7 +369,11 @@
     });
   }
   main.innerHTML = '<div class="card"><p class="lead">불러오는 중…</p></div>';
-  loadContent().then(function () { render(); return refreshAll(); }, function (e) { setSync('불러오지 못했어요: ' + (e && e.message || e), true); });
+  function loadResults() {
+    if (DEMO) return Promise.resolve();
+    return api('getResults', []).then(function (r) { R = r; render(true); }, function () {});
+  }
+  loadContent().then(function () { render(); loadResults(); return refreshAll(); }, function (e) { setSync('불러오지 못했어요: ' + (e && e.message || e), true); });
   setInterval(function () { if (!pending && document.visibilityState === 'visible') refreshAll(true); }, 60000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && !pending) refreshAll(true); });
 })();
